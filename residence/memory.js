@@ -1,0 +1,9 @@
+import {places} from './layout.js';
+export const KEY='palace_residence_v1';
+export function nextNumber(homes){for(let i=0;i<40;i++){const n=(2+Math.floor(i/2))*100+i%2+1;if(!homes.some(h=>h.number===n))return n;}throw Error('住戸は40戸までです。');}
+export const makeHome=n=>({number:n,name:`${n}号室`,slots:Object.fromEntries(places.map(p=>[p.id,{word:'',story:'',level:0,due:0}]))});
+export const initial=()=>({version:1,homes:[makeHome(201)],active:0,reduced:false});
+export function validate(s){if(!s||s.version!==1||!Array.isArray(s.homes)||!s.homes.length||s.homes.length>40||!Number.isInteger(s.active)||s.active<0||s.active>=s.homes.length||typeof s.reduced!=='boolean')throw Error('この住戸版の保存ファイルではありません。');const seen=new Set();for(const h of s.homes){if(!Number.isInteger(h.number)||h.number<201||h.number>9999||seen.has(h.number)||typeof h.name!=='string'||h.name.length>40||!h.slots)throw Error('住戸の情報を読み取れません。');seen.add(h.number);for(const p of places){const a=h.slots[p.id];if(!a||typeof a.word!=='string'||a.word.length>40||typeof a.story!=='string'||a.story.length>500||!Number.isInteger(a.level)||a.level<0||a.level>5||!Number.isFinite(a.due)||a.due<0)throw Error('記憶の情報を読み取れません。');}}return s;}
+export function put(home,id,word,story){if(!places.some(p=>p.id===id))throw Error('不明な場所');const prev=home.slots[id];const changed=prev.word!==word.trim()||prev.story!==story.trim();home.slots[id]={word:word.trim().slice(0,40),story:story.trim().slice(0,500),level:changed?0:prev.level,due:changed?0:prev.due};}
+export function assess(slot,success,now=Date.now()){slot.level=success?Math.min(5,slot.level+1):0;slot.due=now+([1,1,3,7,14,30][slot.level])*86400000;}
+export const samples=[['金色の鍵','下駄箱から巨大な鍵が飛び出す。'],['虹','上がり框をまたぐと、足元から虹が伸びる。'],['クジラ','ベッドの上でクジラがゆっくり跳ねる。'],['月','枕元の台に、光る月を載せる。'],['りんご','窓いっぱいに赤いりんごが浮かぶ。'],['雪だるま','収納を開けると雪だるまが手を振る。']];

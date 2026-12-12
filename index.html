@@ -48,11 +48,11 @@ const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+
 function loadSRS(){ try{ return JSON.parse(localStorage.getItem(SRS_KEY)||'[]'); }catch(e){ return []; } }
 
 const PALACES = [
-  { key:'jinja',   file:'jinja.html',   no:'第1の宮殿', name:'山の上の神社', n:'15か所',
-    cls:'c1', desc:'はじめての人はここから。駐車場から山道を登り、鳥居をくぐって拝殿まで。上っていくので「あれは下のほう」という手がかりが増えます。' },
-  { key:'conbini', file:'conbini.html', no:'第2の宮殿', name:'コンビニ', n:'20か所／30か所',
+  { key:'jinja',   file:'jinja.html',   no:'第1の宮殿 · 従来版', name:'山の上の神社', n:'15か所',
+    cls:'c1', desc:'駐車場から山道を登り、鳥居をくぐって拝殿まで。上っていくので「あれは下のほう」という手がかりが増えます。' },
+  { key:'conbini', file:'conbini.html', no:'第2の宮殿 · 従来版', name:'コンビニ', n:'20か所／30か所',
     cls:'c2', desc:'2つ目の宮殿。屋内・平地で、棚が似て見えるぶん難しくなります。温度帯（ホット・冷蔵・冷凍）で覚え分けます。' },
-  { key:'home',    file:'home.html',    no:'第3の宮殿', name:'あたまの中のマンション', n:'1部屋40か所',
+  { key:'home',    file:'home.html',    no:'第3の宮殿 · 写真や言葉で作る', name:'あたまの中のマンション', n:'1部屋40か所',
     cls:'c3', desc:'ここからが本番。1部屋が1つの宮殿です。自分の家・職場・通学の道…と部屋を増やせます。同じ宮殿を使い回すと前に置いたものが混ざるので、記憶の達人は頭の中に建物をいくつも持っています。' },
 ];
 
@@ -79,6 +79,27 @@ function render(){
       <span>忘れかけたころに戻すのが一番効きます・1件あたり約5分</span></a>`;
   }
   PALACES.forEach(p=>{
+    if(p.key==='jinja'){
+      h += `<a class="card c1" href="trial/">
+        <div class="no">第1の宮殿 · 3D</div>
+        <div class="nm">山の上の神社<em>15か所</em></div>
+        <div class="de">木漏れ日の参道を歩き、鳥居や沢の橋、石段と品物を結びつけます。拝殿まで登ったら、同じ道でもう一度思い出します。</div>
+        <div class="st">初めての方におすすめ · 続きと復習は神社の中で</div></a>`;
+    }
+    if(p.key==='conbini'){
+      h += `<a class="card c2" href="conbini-v2/">
+        <div class="no">第2の宮殿 · 3D</div>
+        <div class="nm">夜のコンビニ<em>20か所／30か所</em></div>
+        <div class="de">駐車場から自動ドアを通って店内へ。飲み物の棚やレジに、買い物リストや自分で決めた言葉を置いてみましょう。</div>
+        <div class="st">${byKey('conbini')}</div></a>`;
+    }
+    if(p.key==='home'){
+      h += `<a class="card c3" href="residence/">
+        <div class="no">第3の宮殿 · 3D</div>
+        <div class="nm">記憶のマンション<em>27か所</em></div>
+        <div class="de">201号室の玄関を開けて、3LDKの住まいを歩きます。下駄箱や食卓などに覚えたい言葉を置いて、思い出す練習ができます。</div>
+        <div class="st">住戸の追加と復習はマンションの中で</div></a>`;
+    }
     h += `<a class="card ${p.cls}" href="${p.file}">
       <div class="no">${p.no}</div>
       <div class="nm">${p.name}<em>${p.n}</em></div>
@@ -94,9 +115,10 @@ function render(){
       <div class="st">00〜99の変換表・1分間タイムアタック・法律や化学の言い換え例つき</div>
     </a>`;
   h += `<div class="step"><h2>進め方</h2><ol>
-      <li><b>神社（15か所）</b>で、置く・歩く・逆から答えるを体で覚える</li>
+      <li><b>神社（15か所）</b>で、置く・歩く・思い出すを体で覚える</li>
       <li><b>コンビニ（30か所）</b>で、似た場所が並ぶ難しさに慣れる</li>
-      <li><b>あたまの中のマンション</b>に自分の場所（1部屋40か所）を作り、実際に覚えたいものを入れる。
+      <li><b>記憶のマンション</b>で家具に言葉を置き、部屋ごとに復習する</li>
+      <li>自分の写真を使う場合は<b>あたまの中のマンション</b>に自分の場所（1部屋40か所）を作り、実際に覚えたいものを入れる。
         1部屋を逆から言えるようになったら次の部屋を作る。ここからは復習カレンダーで回し続ける</li>
     </ol>
     <p style="font-size:13px;color:#93a1b1;margin:10px 0 0">
