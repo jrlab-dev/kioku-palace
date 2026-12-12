@@ -78,6 +78,7 @@ input.text{width:100%;background:#1f2731;border:1px solid #485565;border-radius:
   background:#39424f;color:#e8edf3;cursor:pointer;font-family:inherit;font-size:16px;font-weight:700}
 .kind small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:3px}
 </style>
+<script defer src="kioku-analytics.js"></script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -388,7 +389,7 @@ function screenItems(){
   el('goBtn').onclick = ()=>{
     const list = ta.value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,TOTAL);
     ls.set(key, list);
-    S.items = list; S.idx = 0; screenPlace();
+    S.items = list; S.idx = 0; screenPlace();window.kiokuEvent?.('game_start');
   };
 }
 
@@ -499,7 +500,7 @@ function updateSRS(id, score, total){
   it.history.push({date:todayStr(), score, total});
   saveSRS(list); return SRS_DAYS[it.stage];
 }
-function startReview(rec){
+function startReview(rec){window.kiokuEvent?.('review_start');
   S.srsId = rec.id;
   S.items = rec.items.slice();
   S.room = loadRooms().find(r => r.id === rec.roomId) || S.room;

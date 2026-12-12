@@ -1,0 +1,764 @@
+:root {
+  --paper: #fcf8ed;
+  --ink: #153f3b;
+  --body: #304742;
+  --red: #ae371b;
+  --line: #d9d6c5;
+  --serif:
+    "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.95 "Hiragino Sans",
+    "Yu Gothic Medium",
+    Meiryo,
+    sans-serif;
+  color: var(--body);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  line-break: strict;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  border: none;
+  color: inherit;
+  background: none;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #197779;
+  outline-offset: 5px;
+}
+.wrap {
+  width: min(90%, 1120px);
+  margin: auto;
+}
+.bar,
+.brand,
+nav,
+.actions,
+.button,
+.jump,
+footer .wrap {
+  display: flex;
+  align-items: center;
+}
+.bar,
+footer .wrap {
+  justify-content: space-between;
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  height: 80px;
+  color: var(--ink);
+}
+.brand {
+  font: 700 24px var(--serif);
+  letter-spacing: 0.07em;
+  gap: 11px;
+}
+nav {
+  gap: clamp(16px, 3vw, 46px);
+  font-size: 14px;
+  font-weight: 600;
+}
+.jump,
+.button {
+  justify-content: center;
+  gap: 18px;
+  color: white;
+  border-radius: 5px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: var(--ink);
+  padding: 12px 21px;
+}
+.jump span,
+.button span {
+  font-family: Arial;
+  font-size: 1.22em;
+}
+#due {
+  padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 24px;
+}
+#due a {
+  color: var(--red);
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: underline;
+}
+.hero {
+  overflow: hidden;
+}
+.hero .wrap {
+  position: relative;
+}
+.intro {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  max-width: 507px;
+  padding: clamp(65px, 6vw, 100px) 0;
+}
+picture {
+  position: absolute;
+  left: 34%;
+  top: 0;
+  bottom: 0;
+  right: min(-5.56%, -1px);
+  mask-image: linear-gradient(90deg, transparent, #000 33%, #000 98%);
+}
+picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 50%;
+  mask-image: linear-gradient(#000 73%, transparent 100%);
+  display: block;
+}
+.kicker {
+  color: var(--red);
+  font-weight: bold;
+  letter-spacing: 0.17em;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.kicker:before {
+  content: "";
+  width: 33px;
+  border-top: 2px solid;
+}
+h1,
+h2,
+h3,
+.brand {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 700;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(41px, 5.2vw, 68px);
+  letter-spacing: 0.035em;
+  line-height: 1.4;
+  margin: 12px 0 19px;
+  white-space: nowrap;
+}
+h1 span {
+  font-size: 0.7em;
+  letter-spacing: 0;
+}
+.intro p {
+  max-width: 435px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.95;
+}
+p + p {
+  margin-top: 12px;
+}
+strong {
+  color: var(--red);
+}
+.actions {
+  gap: 28px;
+  margin-top: 30px;
+}
+.button {
+  display: inline-flex;
+  background: var(--red);
+  padding: 14px 25px;
+  letter-spacing: 0.045em;
+  min-height: 54px;
+}
+.text-link,
+.source,
+.reset {
+  display: inline-block;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+h2 {
+  font-size: clamp(27px, 3vw, 39px);
+  letter-spacing: 0.035em;
+  line-height: 1.52;
+  margin: 9px 0 17px;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 23px;
+  line-height: 1.6;
+}
+.lesson {
+  text-align: center;
+  padding: 46px 0 78px;
+}
+.lesson .kicker {
+  justify-content: center;
+}
+.lesson .kicker:after {
+  content: "";
+  width: 33px;
+  border-top: 2px solid;
+}
+ol {
+  padding: 0;
+  list-style: none;
+}
+.journey,
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+}
+.journey {
+  margin: 32px auto 34px;
+  max-width: 1020px;
+}
+.journey li {
+  position: relative;
+}
+.journey li + li:before {
+  content: "";
+  width: 23%;
+  border-bottom: 3px dotted #ba9974;
+  position: absolute;
+  top: 68px;
+  right: 97%;
+}
+.journey svg,
+#question svg {
+  display: block;
+  width: 77%;
+  max-width: 205px;
+  margin: 0 auto 15px;
+}
+.journey small,
+.steps li:before {
+  font:
+    italic 22px/1 Georgia,
+    serif;
+  color: var(--red);
+  margin-right: 5px;
+}
+.journey p,
+.worlds p {
+  font-size: 15px;
+  line-height: 1.85;
+  margin-top: 9px;
+  text-align: left;
+}
+.journey p {
+  margin-inline: auto;
+  max-width: 18em;
+}
+#quiz {
+  margin: auto;
+  max-width: 630px;
+  padding-top: 8px;
+}
+#question:focus {
+  outline: none;
+}
+#question p {
+  margin: 8px auto;
+}
+#options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin: 22px auto;
+}
+#options .choice {
+  padding: 12px 22px;
+  min-width: 112px;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: white;
+  font-weight: bold;
+}
+.reset {
+  padding: 10px;
+}
+.paper {
+  background: #fffef8;
+  padding: 25px 0 70px;
+  border-block: 1px solid var(--line);
+}
+.reading {
+  width: min(88%, 708px);
+  margin: auto;
+  padding: 58px 0 10px;
+  font-size: 17px;
+  line-height: 2.05;
+}
+.reading + .reading {
+  border-top: 1px solid var(--line);
+  margin-top: 42px;
+}
+.reading h3 {
+  margin: 34px 0 10px;
+}
+.steps {
+  counter-reset: num;
+}
+.steps li {
+  counter-increment: num;
+  position: relative;
+  padding-left: 54px;
+}
+.steps li:before {
+  content: counter(num, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 7px;
+  font-size: 27px;
+}
+aside {
+  background: #eef4eb;
+  margin-top: 35px;
+  padding: 25px 30px;
+  border-left: 3px solid #42735f;
+  font-size: 16px;
+}
+aside h3 {
+  margin-top: 0 !important;
+  font-size: 20px;
+}
+dl {
+  margin: 20px 0;
+  border-top: 1px solid var(--line);
+}
+dl div {
+  display: flex;
+  gap: 1.4em;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+dt {
+  color: var(--red);
+  font-weight: bold;
+  flex: none;
+}
+.reading a {
+  margin: 14px 0;
+}
+.source {
+  font-size: 14px;
+  color: #385d50;
+  line-height: 2.1;
+  margin-bottom: 28px !important;
+}
+details {
+  border-top: 1px solid var(--line);
+}
+details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  font-weight: bold;
+  padding: 19px 0;
+  cursor: pointer;
+  line-height: 1.7;
+  color: var(--ink);
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "＋";
+  color: var(--red);
+}
+details[open] summary:after {
+  content: "−";
+}
+details p {
+  padding-bottom: 24px;
+}
+.games {
+  padding: 74px 0;
+}
+.worlds {
+  gap: 3%;
+  margin: 32px 0 38px;
+}
+.worlds img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 7px;
+  margin-bottom: 18px;
+}
+.worlds small {
+  color: var(--red);
+  font-weight: bold;
+}
+.worlds h3:after,
+.others a:after {
+  content: "→";
+  float: right;
+  color: var(--red);
+}
+.games b:not(:empty) {
+  font-size: 14px;
+  color: var(--red);
+  display: block;
+}
+.others {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 42px;
+}
+.others a {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 15px 26px 15px 0;
+  position: relative;
+  font-weight: bold;
+}
+.others a:after {
+  position: absolute;
+  top: 15px;
+  right: 0;
+}
+.others small {
+  font-weight: 400;
+  margin-left: 12px;
+  display: inline-block;
+}
+.note {
+  margin-top: 19px;
+  font-size: 14px;
+}
+footer {
+  background: var(--ink);
+  color: #fbf5df;
+  padding: 26px 0;
+  font-size: 14px;
+}
+@media (hover: hover) {
+  nav a:not(.jump):hover,
+  .games a:hover h3,
+  .others a:hover,
+  .text-link:hover,
+  summary:hover {
+    color: var(--red);
+  }
+  .button:hover,
+  .jump:hover,
+  #options .choice:hover {
+    background: #27665c;
+    color: white;
+  }
+}
+@media (min-width: 1245px) {
+  picture {
+    right: calc(560px - 50vw);
+  }
+}
+@media (min-width: 1600px) {
+  picture {
+    right: -250px;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 26%,
+      #000 82%,
+      transparent
+    );
+  }
+}
+@media (max-width: 940px) {
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  nav {
+    display: contents;
+  }
+  .brand {
+    min-height: 72px;
+  }
+  .bar::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  nav a:not(.jump) {
+    order: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 23%;
+    font-size: 14px;
+    height: 45px;
+    border-top: 1px solid var(--line);
+  }
+  nav a:nth-child(4) {
+    width: 31%;
+  }
+  .intro {
+    width: 50%;
+  }
+  .intro p {
+    max-width: 95%;
+  }
+  .actions {
+    gap: 14px;
+  }
+  .button {
+    padding: 13px 17px;
+  }
+  picture {
+    left: 39%;
+    mask-image: linear-gradient(90deg, transparent, #000 36%);
+  }
+  .journey h3,
+  .worlds h3 {
+    font-size: 20px;
+  }
+  .journey li + li:before {
+    top: 54px;
+  }
+  .others small {
+    display: block;
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  .brand {
+    min-height: 62px;
+  }
+  nav a:not(.jump) {
+    font-size: clamp(12px, 3.5vw, 14px);
+    height: 42px;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 7px;
+    letter-spacing: 0.045em;
+  }
+  .brand svg {
+    width: 31px;
+    height: 31px;
+  }
+  .jump {
+    font-size: 13px;
+    padding: 9px 13px;
+    gap: 8px;
+  }
+  .hero .wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .intro {
+    width: 89%;
+    padding: 0;
+    margin: -19px auto 0;
+    max-width: 540px;
+  }
+  picture {
+    order: -1;
+    position: static;
+    width: 100%;
+    height: min(63vw, 365px);
+    mask-image: none;
+  }
+  picture img {
+    object-position: center 52%;
+    mask-image: linear-gradient(#000 69%, transparent 100%);
+  }
+  .kicker {
+    font-size: 13px;
+  }
+  h1 {
+    font-size: clamp(35px, 11.15vw, 53px);
+    margin: 6px 0 12px;
+  }
+  .intro p {
+    max-width: none;
+    line-height: 1.88;
+  }
+  .actions {
+    margin-top: 20px;
+    gap: 20px;
+  }
+  .text-link {
+    font-size: 14px;
+  }
+
+  .lesson {
+    border-top: 1px solid var(--line);
+    margin-top: 43px;
+    padding: 39px 0 51px;
+  }
+  .lesson h2 {
+    font-size: clamp(21px, 6.4vw, 31px);
+    letter-spacing: 0;
+  }
+  .journey,
+  .worlds,
+  .others {
+    display: block;
+  }
+  .journey {
+    margin: 22px auto;
+    max-width: 465px;
+  }
+  .journey li {
+    text-align: left;
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    column-gap: 12px;
+    align-items: center;
+    padding: 15px 0;
+  }
+  .journey li + li:before {
+    display: none;
+  }
+  .journey li + li {
+    border-top: 1px dashed #cfc9b3;
+  }
+  .journey svg {
+    grid-row: 1/3;
+    width: 100%;
+    margin: 0;
+  }
+  .journey p {
+    margin: 4px 0 0;
+    max-width: none;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+  .journey h3,
+  .journey small {
+    font-size: 19px;
+  }
+  #options {
+    gap: 8px;
+  }
+  #options .choice {
+    min-width: 28%;
+    padding: 11px;
+  }
+  .reading {
+    font-size: 16px;
+    line-height: 1.95;
+    padding-top: 39px;
+  }
+  .reading h3 {
+    font-size: 20px;
+    margin: 28px 0 10px;
+  }
+  .reading + .reading {
+    margin-top: 28px;
+  }
+  .steps li {
+    padding: 0;
+  }
+  .steps li:before {
+    font-size: 22px;
+    top: 5px;
+  }
+  .steps h3 {
+    font-size: clamp(17px, 5vw, 20px);
+    padding-left: 36px;
+  }
+  aside {
+    padding: 18px 19px;
+  }
+  dl div {
+    gap: 1em;
+  }
+  .paper {
+    padding: 0 0 40px;
+  }
+  .games {
+    padding: 43px 0;
+  }
+  .worlds {
+    max-width: 480px;
+    margin: 24px auto 32px;
+  }
+  .worlds a {
+    display: block;
+    margin-bottom: 28px;
+  }
+  .worlds img {
+    margin-bottom: 10px;
+  }
+  .worlds h3 {
+    font-size: 22px;
+  }
+  .worlds p {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 17px;
+  }
+  .jump {
+    padding: 10px;
+    font-size: 12px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .actions .button {
+    font-size: 14px;
+    padding: 12px;
+    gap: 9px;
+  }
+  .actions .text-link {
+    font-size: 13px;
+  }
+  .journey li {
+    grid-template-columns: 29% 1fr;
+    gap: 4px 8px;
+  }
+  .journey h3,
+  .journey small {
+    font-size: 17px;
+  }
+}

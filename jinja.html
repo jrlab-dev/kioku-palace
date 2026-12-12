@@ -104,6 +104,7 @@
   .tipBox .b { font-size:14px; line-height:1.7; color:#e8eef5; margin-top:3px; }
   .hidden { display:none !important; }
 </style>
+<script defer src="kioku-analytics.js"></script>
 </head>
 <body>
 <div id="canvasWrap"></div>
@@ -828,7 +829,7 @@ function updateSRS(id, score, total){
   it.history.push({ date:todayStr(), score, total });
   saveSRS(list); return SRS_DAYS[it.stage];
 }
-function startReview(rec){
+function startReview(rec){window.kiokuEvent?.('review_start');
   S.srsId = rec.id;
   ITEMS = rec.items.slice();
   startReverse();
@@ -929,7 +930,7 @@ function showIntro(){
 }
 
 // ---------- 置く ----------
-function startPlace(){
+function startPlace(){window.kiokuEvent?.('game_start');
   hideOverlay();
   S.phase='place'; S.idx=0; S.placed=[]; S.camZ=Z_START; S.yaw=0; S.pitch=PITCH0;
   clearSprites(); setWalkVisible(true); updatePlaceUI();

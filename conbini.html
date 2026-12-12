@@ -102,6 +102,7 @@
   .tipBox .b { font-size:14px; line-height:1.7; color:#e8eef5; margin-top:3px; }
   .hidden { display:none !important; }
 </style>
+<script defer src="kioku-analytics.js"></script>
 </head>
 <body>
 <div id="canvasWrap"></div>
@@ -1124,7 +1125,7 @@ function updateSRS(id, score, total){
   saveSRS(list);
   return SRS_DAYS[it.stage];
 }
-function startReview(rec){
+function startReview(rec){window.kiokuEvent?.('review_start');
   S.srsId = rec.id;
   ITEMS = rec.items.slice();
   STATIONS = STATIONS_ALL.slice(0, rec.count);
@@ -1264,7 +1265,7 @@ function showIntro(){
 }
 
 // ---------- 置く ----------
-function startPlace(){
+function startPlace(){window.kiokuEvent?.('game_start');
   hideOverlay();
   S.phase='place'; S.idx=0; S.placed=[];
   S.camX = STATIONS[0].cam.x; S.camZ = STATIONS[0].cam.z + 5;  // 駐車場の手前から歩いてくる

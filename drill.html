@@ -65,6 +65,7 @@ textarea{height:96px}
 .wrow{display:flex;gap:8px;align-items:center;background:#2f3a47;border-radius:9px;padding:8px 11px;margin-top:7px;font-size:15px}
 .wrow .x{margin-left:auto;color:#8fa0b4;cursor:pointer;font-size:13px}
 </style>
+<script defer src="kioku-analytics.js"></script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -176,7 +177,7 @@ function choices(correct){
   while(out.length < 4){ const r = Math.floor(Math.random()*100); if(!out.includes(r)) out.push(r); }
   return out.sort(()=>Math.random()-0.5);
 }
-function startDrill(mode, n){
+function startDrill(mode, n){window.kiokuEvent?.('game_start');
   S.mode = mode; S.qs = pickQuestions(n); S.qi = 0; S.ok = 0; S.ng = 0; S.t0 = Date.now();
   askDrill();
 }
@@ -230,7 +231,7 @@ function endDrill(){
 }
 
 /* ---------- 1分間タイムアタック ---------- */
-function startTime(){
+function startTime(){window.kiokuEvent?.('game_start');
   S.mode='time'; S.qs = []; S.ok=0; S.ng=0; S.t0 = Date.now();
   for(let k=0;k<200;k++) S.qs.push(Math.floor(Math.random()*100));
   S.qi = 0;
