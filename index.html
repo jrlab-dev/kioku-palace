@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>記憶の宮殿</title>
+<title>記憶の宮殿ゲーム｜3Dの神社・コンビニ・マンションで記憶術を練習</title>
+<meta name="description" content="覚えたい言葉を場所と結びつける記憶術「場所法」を、ブラウザで練習できます。神社の参道や夜のコンビニ、マンションを歩いて、同じ道をたどりながら思い出してみましょう。">
+<link rel="canonical" href="https://kioku.jr-genius.jp/">
 <style>
 /* 3つの宮殿の入口。ここから jinja.html / conbini.html / home.html へ渡す。
    復習カレンダー(palace_srs)は3つで共通なので、ここで全部の期限をまとめて見せる。 */
@@ -41,7 +43,19 @@ body{margin:0;font-family:"Hiragino Sans","Yu Gothic","Hiragino Kaku Gothic ProN
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="wrap" id="app">
+  <div class="head"><h1>記憶の宮殿</h1><p>覚えたい言葉を場所と結びつける記憶術「場所法」を、ブラウザで練習できます。神社の参道や夜のコンビニ、マンションを歩いて、同じ道をたどりながら思い出してみましょう。</p></div>
+  <ul>
+    <li><a href="trial/">山の上の神社を歩く</a></li>
+    <li><a href="conbini-v2/">夜のコンビニで買い物リストを覚える</a></li>
+    <li><a href="residence/">記憶のマンション 201号室</a></li>
+    <li><a href="drill.html">変換ドリル</a></li>
+    <li><a href="home.html">自分の写真や言葉で作るマンション</a></li>
+    <li><a href="jinja.html">山の上の神社で順番を覚える（従来版）</a></li>
+    <li><a href="conbini.html">コンビニの売り場で覚える（従来版）</a></li>
+  </ul>
+  <noscript>ゲームを始めるにはJavaScriptを有効にしてください。</noscript>
+</div>
 <script>
 const SRS_KEY = 'palace_srs';
 const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
