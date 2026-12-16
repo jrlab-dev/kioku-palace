@@ -4,7 +4,7 @@ function artwork(file) {
   image.src = new URL(file, import.meta.url).href;
   return image.decode().then(() => image, () => null);
 }
-const signs = Promise.all([artwork('easy-plate.webp'), artwork('easy-tower.webp')]);
+const signs = Promise.all([artwork('easy-plate.webp?v=champion1'), artwork('easy-tower.webp?v=champion1')]);
 
 export async function menuLogo(heading) {
   const [plate] = await signs;
