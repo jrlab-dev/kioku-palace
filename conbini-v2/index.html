@@ -35,6 +35,7 @@
     font-size:18px; font-weight:800; color:#241a00; background:#ffd400;
     box-shadow:0 6px 20px rgba(0,0,0,.45); cursor:pointer; }
   .bigBtn:active { transform:translateY(2px); }
+  #panel, .choiceBtn, #itemCard {overflow-wrap:anywhere}
   .choiceBtn { pointer-events:auto; width:100%; border:2px solid rgba(255,255,255,.25);
     border-radius:12px; padding:13px 16px; font-size:17px; font-weight:700; color:#fff;
     background:rgba(20,26,36,.88); cursor:pointer; text-align:left; }
@@ -462,7 +463,7 @@ function paintDots(){
 function say(phase, inst, sub){
   el.phase.textContent = phase; el.inst.textContent = inst; el.sub.textContent = sub || '';
 }
-function showOverlay(html){ el.panel.innerHTML = html; el.ov.classList.remove('hidden'); }
+function showOverlay(html){ el.panel.innerHTML = html; el.panel.scrollTop=0; el.ov.classList.remove('hidden'); }
 function hideOverlay(){ el.ov.classList.add('hidden'); }
 function setWalkVisible(v){
   el.walkBar.classList.toggle('hidden', !v);
@@ -483,7 +484,10 @@ function todayStr(){ return ymd(new Date()); }
 function addDays(n){ const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
 function loadSRS(){ try{ return JSON.parse(localStorage.getItem(SRS_KEY) || '[]'); }catch(e){ return []; } }
 function saveSRS(a){ try{ localStorage.setItem(SRS_KEY, JSON.stringify(a)); }catch(e){} }
-function dueSRS(){ const t = todayStr(); return loadSRS().filter(x => x.next <= t); }
+// 他の宮殿も同じ保存先を使う。読み出すときだけ店舗に絞り、更新時は全件を残す。
+function storeReviews(){
+  return loadSRS().filter(x=>x && (x.palace||'conbini')==='conbini');
+}
 function registerSRS(score, total){
   const list = loadSRS();
   const rec = { id:'p' + Date.now(), count:STATIONS.length,
@@ -520,7 +524,7 @@ function showModeSelect(){
   el.card.classList.add('hidden');
   const hasMy = (loadMy()||[]).length >= 2;
   S.srsId = null;                                   // 通常の学習に戻す
-  const due = dueSRS(), saved = loadSRS();
+  const saved = storeReviews(), today = todayStr(), due = saved.filter(x=>x.next<=today);
   // 期限が来た復習があれば、いちばん上に出す（今日やるべきことを最初に見せる）
   const dueBtn = due.length ? `
     <button class="bigBtn" id="reviewBtn" style="background:#e0b830;color:#1a1f2b;white-space:pre-line">今日の復習（${due.length}件）
@@ -548,41 +552,49 @@ function showModeSelect(){
 }
 
 // ---------- 自分で入力 ----------
+let myDraft=null;
 function showInput(){
   S.phase='input';
   setWalkVisible(false);
   el.card.classList.add('hidden');
-  const init = (loadMy()||[]).join('\n');
+  const init = myDraft ?? (loadMy()||[]).join('\n');
   showOverlay(`
     <h2>自分で決める</h2>
     <h1>覚えたいものを ${STATIONS.length}こ 書く</h1>
     <p>1行に1つ、覚えたいものを書いてください。<b>絵文字でも文字でも、どちらでも動きます。</b><br>例：りんご ／ 民法 ／ apple ／ 徳川家康</p>
-    <textarea id="myTA" placeholder="1行1こで ${STATIONS.length} つ書く"
-      style="width:100%;min-height:300px;font-size:16px;line-height:1.9;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.28);color:#fff;resize:vertical;box-sizing:border-box">${init.replace(/</g,'&lt;')}</textarea>
-    <p style="font-size:13px;color:#9aa6b4;margin-top:4px">入力した内容はこのブラウザに保存され、次回も使えます。${STATIONS.length}こより多く書いたときは前から ${STATIONS.length} こ、足りないときは確認のうえで繰り返します。</p>
+    <textarea id="myTA" aria-label="覚えたいもの" placeholder="1行に1つずつ入力" style="width:100%;height:clamp(110px,26dvh,300px);font-size:16px;line-height:1.7;padding:12px;border-radius:10px;border:1px solid #728093;background:rgba(0,0,0,.28);color:#fff;resize:vertical;box-sizing:border-box"></textarea>
+    <p id="listCount" role="status" style="font-size:14px;color:#ffdb62;margin-top:4px"></p>
     <button class="bigBtn" id="myStartBtn">これではじめる</button>
-    <button class="bigBtn" id="backToMode2" style="background:#39424f;color:#dbe2ea;margin-top:10px">もどる</button>
+    <button class="bigBtn" id="backToMode2" style="background:#39424f;color:#dbe2ea;margin-top:10px">入力を残してコースを選び直す</button>
+    <p style="font-size:13px;margin-top:10px">開始時にリストをこのブラウザに保存します。</p>
   `);
-  const warn = ()=>{
-    const old = el.panel.querySelector('p.note'); if(old) old.remove();
-    const p = document.createElement('p'); p.className='note';
-    p.style.cssText='color:#e2665c;font-weight:700;margin-top:4px';
-    p.textContent='2つ以上入力してください。';
-    el.panel.appendChild(p);
-  };
+  const input=document.getElementById('myTA');
+  input.value=init;
+  const linesOfInput=()=>input.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  function updateCount(){
+    const lines=linesOfInput(), n=lines.length, size=STATIONS.length;
+    const note=new Set(lines.slice(0,size)).size<2?'違う言葉を2つ以上入れてください。'
+      : n<size?'足りない分は順に繰り返します。'
+      : n>size?'先頭の'+size+'個を使います。':'全ての場所に置けます。';
+    document.getElementById('listCount').textContent=n+' / '+size+'　'+note;
+  }
+  input.oninput=updateCount;
+  updateCount();
   document.getElementById('myStartBtn').onclick = ()=>{
-    const lines = document.getElementById('myTA').value.split('\n').map(s=>s.trim()).filter(s=>s.length);
-    if(lines.length < 2){ warn(); return; }
+    const lines=linesOfInput();
+    if(new Set(lines.slice(0,STATIONS.length)).size<2){input.focus();updateCount();return;}
     if(lines.length < STATIONS.length){
       if(!confirm('入力が ' + lines.length + ' こです（' + STATIONS.length + ' こ推奨）。\nこのまま開始しますか？（足りない分は、入力した中から繰り返されます）')) return;
     }
     const items = [];
     for(let i=0;i<STATIONS.length;i++) items.push({ face:lines[i%lines.length], name:lines[i%lines.length] });
     ITEMS = items;
-    try{ localStorage.setItem(MYLIST_KEY, JSON.stringify(lines)); }catch(e){}
+    myDraft=input.value;
+    try{ localStorage.setItem(MYLIST_KEY, JSON.stringify(lines)); }
+    catch(e){ if(!confirm('リストを保存できません。このまま遊びますか？'))return; }
     showIntro();
   };
-  document.getElementById('backToMode2').onclick = showModeSelect;
+  document.getElementById('backToMode2').onclick = ()=>{myDraft=input.value;showCountSelect();};
 }
 
 // ---------- か所数選択（20か所／30か所） ----------
@@ -601,7 +613,9 @@ function showCountSelect(){
 <span style="font-size:12px;font-weight:600;opacity:.75">入門・まずはこちら</span></button>
     <button class="bigBtn" id="c30" style="white-space:pre-line">30か所（中央の島まで）
 <span style="font-size:12px;font-weight:600;opacity:.75">外周20＋中央の島10</span></button>
+    <button class="bigBtn" id="modeBack" style="background:#39424f;color:#dbe2ea">モード選択にもどる</button>
   `);
+  document.getElementById('modeBack').onclick=showModeSelect;
   document.getElementById('c20').onclick = ()=>{ STATIONS = STATIONS_ALL.slice(0,20); afterCount(); };
   document.getElementById('c30').onclick = ()=>{ STATIONS = STATIONS_ALL.slice(); afterCount(); };
 }
@@ -654,6 +668,7 @@ function startPlace(){window.kiokuEvent?.('game_start');
 function updatePlaceUI(){
   const st = STATIONS[S.idx], item = ITEMS[S.idx];
   el.card.classList.remove('hidden');
+  el.emoji.hidden = item.face===item.name;
   el.emoji.textContent = item.face;
   el.iname.textContent = item.name;
   say('おく（' + (S.idx+1) + '／' + STATIONS.length + '）',
@@ -668,7 +683,7 @@ function askPlace(){
     ? `<div class="tipBox"><div class="t">${st.tipT}</div><div class="b">${st.tipB}</div></div>` : '';
   showOverlay(`
     <h2>${S.idx+1}／${STATIONS.length}　${st.name}</h2>
-    <h1>${item.face} ${item.name} を、ここに置きます</h1>
+    <h1>${plainText(itemText(item))} を、ここに置きます</h1>
     ${tip}
     <p>目をつぶって、その絵を3秒だけ思い浮かべてから押してください。</p>
     <button class="bigBtn" id="placeBtn">${st.name}に置いた</button>
@@ -768,8 +783,15 @@ function lookAtStation(i){
   aimTarget = null;
 }
 
+function itemText(item){return item.face===item.name?item.name:item.face+'　'+item.name;}
+function plainText(text){
+  return String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
 function pickOptions(correct){
-  const others = ITEMS.filter(x=>x!==correct);
+  // 短いリストを繰り返した場合も、同じ言葉の別の札を誤答にしない。
+  const distinct = new Map(ITEMS.map(x=>[x.name,x]));
+  distinct.delete(correct.name);
+  const others = [...distinct.values()];
   const pick = [];
   while(pick.length < 3 && others.length){
     pick.push(others.splice(Math.floor(Math.random()*others.length),1)[0]);
@@ -787,7 +809,7 @@ function askRecall(){
   pickOptions(correct).forEach(o=>{
     const b = document.createElement('button');
     b.className='choiceBtn';
-    b.textContent = o.face + '　' + o.name;
+    b.textContent = itemText(o);
     b.onclick = ()=>{
       S.answers.push({ st:S.idx, chosen:o, correct, ok:(o===correct) });
       el.center.innerHTML = '';
@@ -810,7 +832,7 @@ function showResult(){
     <div class="resultRow">
       <div class="mk">${a.ok ? '⭕' : '❌'}</div>
       <div>
-        <div>${a.correct.face} ${a.correct.name}${a.ok ? '' : '　→ ' + a.chosen.name + ' と答えました'}</div>
+        <div>${plainText(itemText(a.correct))}${a.ok ? '' : '　→ ' + plainText(a.chosen.name) + ' と答えました'}</div>
         <div class="pl">${STATIONS[i].name}</div>
       </div>
     </div>`).join('');
@@ -871,7 +893,7 @@ function askReverse(){
   pickOptions(correct).forEach(o=>{
     const b = document.createElement('button');
     b.className='choiceBtn';
-    b.textContent = o.face + '　' + o.name;
+    b.textContent = itemText(o);
     b.onclick = ()=>{
       S.rAnswers.push({ ok:(o===correct), correct, chosen:o, st:i });
       el.center.innerHTML = '';
@@ -890,7 +912,7 @@ function showReverseResult(){
     <div class="resultRow">
       <div class="mk">${a.ok ? '⭕' : '❌'}</div>
       <div>
-        <div>${a.correct.face} ${a.correct.name}${a.ok ? '' : '　→ ' + a.chosen.name + ' と答えました'}</div>
+        <div>${plainText(itemText(a.correct))}${a.ok ? '' : '　→ ' + plainText(a.chosen.name) + ' と答えました'}</div>
         <div class="pl">${STATIONS[a.st].name}</div>
       </div>
     </div>`).join('');

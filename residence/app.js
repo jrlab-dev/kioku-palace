@@ -6,31 +6,126 @@ let state=initial(),blocked=false;try{const saved=localStorage.getItem(KEY);if(s
 let inside=false,opened=false,index=0,busy=false,ready=false,scene,practice=null,mapOpen=false;
 const home=()=>state.homes[state.active];const current=()=>places[index];
 function error(message){$('error').textContent=message;$('error').hidden=false;}
-function save(){if(blocked)return false;try{localStorage.setItem(KEY,JSON.stringify(state));$('status').textContent='このブラウザに保存しました';return true;}catch(e){error('保存できませんでした。保存と設定から記録をファイルに書き出してください。');return false;}}
+function save(){if(blocked){$('status').textContent='自動保存を停止中';return false;}try{localStorage.setItem(KEY,JSON.stringify(state));$('status').textContent='このブラウザに保存しました';return true;}catch(e){$('status').textContent='この変更は未保存です';error('保存できませんでした。保存と設定から記録をファイルに書き出してください。');return false;}}
 function sync(){scene.sync(home().slots,!!practice);}
 function persistForm(){if(!inside||practice||!$('word'))return;put(home(),current().id,$('word').value,$('story').value);save();sync();}
 function bind(id,handler){const el=$(id);if(el)el.addEventListener('click',handler);}
 function miniMap(){return `<details ${mapOpen?'open':''} id="mapDetails"><summary class="mapsummary">間取りと現在地を見る</summary><div class="map"><svg viewBox="80 140 640 1080" role="img" aria-label="3LDKの間取り。現在地は${escape(current().zone)}">${rooms.map(([,name,x,z,w,d])=>`<rect class="room ${inside&&current().zone===name?'active':''}" x="${x}" y="${z}" width="${w}" height="${d}" rx="6"/><text x="${x+w/2}" y="${z+d/2+8}" style="font-size:${w<130?19:26}px">${name==='リビング・ダイニング'?'LD':name==='洗面脱衣室'?'洗面室':name}</text>`).join('')}${inside?`<circle class="dot" cx="${current().stand.x*88+100}" cy="${current().stand.z*88+180}" r="13"/>`:''}<text x="400" y="164" style="font-size:24px">玄関ドア</text></svg></div></details>`;}
+// On phones the document scrolls under a sticky scene. On desktop only the side panel scrolls.
+function showPlace(){
+ const panel=document.querySelector('aside');
+ panel.scrollTop=0;
+ if(getComputedStyle($('view')).position==='sticky'){
+  window.scrollTo(0,document.querySelector('main').offsetTop);
+ }
+}
+function duePlaces(h,now=Date.now()){
+ return places.filter(p=>h.slots[p.id].word&&h.slots[p.id].due<=now);
+}
+function reviewTime(time){
+ return new Date(time).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function corridorReview(){
+ const now=Date.now();
+ const counts=state.homes.map(h=>duePlaces(h,now).length);
+ const target=counts[state.active]?state.active:counts.findIndex(Boolean);
+ if(target<0){
+  const dates=state.homes.flatMap(h=>Object.values(h.slots).filter(s=>s.word).map(s=>s.due));
+  return dates.length?`<p class="note">次の復習は ${reviewTime(Math.min(...dates))} から</p>`:'';
+ }
+ return `<button class="full" id="fromDoor" data-home="${target}">${state.homes[target].number}号室の復習を始める（${counts[target]}件）</button>`;
+}
+function switchHome(i){
+ state.active=i;opened=false;index=0;save();scene.reset(home().number);sync();render();showPlace();
+}
+function enter(review=false){
+ if(!opened)opened=scene.openFront();
+ if(review)scene.sync(home().slots,true);
+ scene.enter(()=>{
+  inside=true;index=0;
+  window.kiokuEvent?.('game_start');
+  if(review && duePlaces(home()).length){startPractice('due');return;}
+  render();sync();showPlace();
+ });
+}
 function render(){if(!ready)return;$('homeLabel').textContent=`${home().number}号室 · 3LDK`;$('location').textContent=inside?current().zone:'共用廊下';$('walk').hidden=!busy;$('overview').disabled=busy;$('overview').hidden=!!practice;$('overview').textContent=scene.isOverview()?'元の場所に戻る':'住戸全体を見る';const n=Object.values(home().slots).filter(s=>s.word).length;
- if(!inside){$('content').innerHTML=`<small>YOUR APARTMENT</small><h2>${home().number}号室の前で。</h2><p class="intro">玄関の向こうは、ひとつの住まい。<br>いつもの道を歩きながら、家具に<br>記憶をひとつずつ置いていきます。</p><span class="badge">3LDK · 27の記憶の場所</span><div class="separator"></div><button id="door" class="full ${opened?'secondary':''}">${opened?'玄関を閉める':'玄関を開ける'}</button>${opened?'<button id="enter" class="full">住戸に入る →</button>':'<p class="note">扉を開けるところから始めましょう。</p>'}<label for="homes">記憶の住戸</label><select id="homes">${state.homes.map((h,i)=>`<option value="${i}" ${i===state.active?'selected':''}>${h.number}号室 — ${escape(h.name)}</option>`).join('')}</select><div class="row"><button id="add" class="secondary">次の住戸をつくる</button></div><p class="note">この住戸には ${n} / ${places.length} 件の記憶があります。<br>別の住戸を増やしても、ここに置いた記憶は残ります。</p>${miniMap()}`;
- bind('door',()=>{opened=scene.openFront();render();});bind('enter',()=>{scene.enter(()=>{inside=true;index=0;window.kiokuEvent?.('game_start');render();sync();document.querySelector('aside').scrollTop=0;});});$('homes').onchange=e=>{state.active=+e.target.value;opened=false;index=0;save();scene.reset(home().number);sync();render();};bind('add',()=>{if(state.homes.length>=40){error('住戸は40戸まで作れます。');return;}state.homes.push(makeHome(nextNumber(state.homes)));state.active=state.homes.length-1;opened=false;save();scene.reset(home().number);sync();render();});
+ if(!inside){$('content').innerHTML=`<small>YOUR APARTMENT</small><h2>${home().number}号室の前で。</h2><p class="intro">玄関の向こうは、ひとつの住まい。<br>いつもの道を歩きながら、家具に<br>記憶をひとつずつ置いていきます。</p><span class="badge">3LDK · 27の記憶の場所</span><div class="separator"></div>${corridorReview()}<button id="door" class="full ${opened?'secondary':''}">${opened?'玄関を閉める':'玄関を開ける'}</button>${opened?'<button id="enter" class="full">住戸に入る →</button>':'<p class="note">扉を開けるところから始めましょう。</p>'}<label for="homes">記憶の住戸</label><select id="homes">${state.homes.map((h,i)=>`<option value="${i}" ${i===state.active?'selected':''}>${h.number}号室${h.name===h.number+'号室'?'':' — '+escape(h.name)}${duePlaces(h).length?'（復習 '+duePlaces(h).length+'件）':''}</option>`).join('')}</select><div class="row"><button id="add" class="secondary">次の住戸をつくる</button></div><p class="note">この住戸には ${n} / ${places.length} 件の記憶があります。<br>別の住戸を増やしても、ここに置いた記憶は残ります。</p>${miniMap()}`;
+ bind('door',()=>{opened=scene.openFront();render();});bind('enter',()=>enter());
+ bind('fromDoor',()=>{
+  const i=Number($('fromDoor').dataset.home);
+  if(i!==state.active)switchHome(i);
+  enter(true);
+ });
+ $('homes').onchange=e=>switchHome(+e.target.value);
+ bind('add',()=>{if(state.homes.length>=40){error('住戸は40戸まで作れます。');return;}state.homes.push(makeHome(nextNumber(state.homes)));switchHome(state.homes.length-1);});
+ }else if(practice?.finished){
+  const {missed,queue,retry}=practice;
+  const next=Math.min(...queue.map(i=>home().slots[places[i].id].due));
+  $('content').innerHTML=`<small>${home().number}号室 · ${retry?'再挑戦':'練習'}の結果</small>
+   <h2>${queue.length}か所中${queue.length-missed.length}か所 思い出せました</h2>
+   ${missed.length?`<p class="note">もう一度　${missed.map(i=>escape(places[i].name)).join('、')}</p>
+    <button class="full" id="retry">この${missed.length}か所だけもう一度</button>`:''}
+   <p class="note">この練習の次回は ${reviewTime(next)} から</p>
+   <button id="stopPractice" class="secondary full">言葉を置く画面へ</button>
+   <button id="exit" class="back full">玄関から共用廊下へ戻る</button>`;
+  bind('retry',()=>runPractice(missed,true));
+  bind('stopPractice',stopPractice);
+  bind('exit',exitHome);
  }else{
- const p=current(),slot=home().slots[p.id];$('content').innerHTML=`<small>${escape(p.zone)} · ${String(index+1).padStart(2,'0')} / ${places.length}</small><h2>${escape(p.name)}</h2>${practice?practiceHTML(slot):`<p class="count">住戸の記憶 ${n} / ${places.length}</p><label for="word">ここに置く、覚えたい言葉</label><input id="word" type="text" maxlength="40" placeholder="例：空を飛ぶりんご" value="${escape(slot.word)}"><label for="story">この場所と結びつけるイメージ</label><textarea id="story" maxlength="500" placeholder="家具と記憶が一緒に動く、変わった場面を想像します。">${escape(slot.story)}</textarea><button id="save" class="full">この場所に置く</button><p class="note">言葉は景色の中に札で表示されます。</p>`}<div class="row"><button id="prev" class="secondary" ${index===0||practice?'disabled':''}>← 前の場所</button><button id="next" class="secondary" ${index===places.length-1||practice?'disabled':''}>次の場所 →</button></div>${!practice?`<label for="places">場所へ移動</label><select id="places">${places.map((p,i)=>`<option value="${i}" ${i===index?'selected':''}>${String(i+1).padStart(2,'0')} ${escape(p.zone)} / ${escape(p.name)}${home().slots[p.id].word?' ●':''}</option>`).join('')}</select>${miniMap()}<div class="separator"></div><h3>頭の中で、もう一度歩く</h3><div class="row"><button id="practiceAll" class="secondary" ${n?'':'disabled'}>住戸全体で練習</button><button id="practiceZone" class="secondary" ${places.some(p=>p.zone===current().zone&&home().slots[p.id].word)?'':'disabled'}>この部屋で練習</button></div><button id="review" class="full secondary" ${Object.values(home().slots).some(s=>s.word&&s.due<=Date.now())?'':'disabled'}>復習する記憶を巡る</button><button id="sample" class="back">空いている最初の6地点に見本を置く</button><label for="homeName">この住戸の名前</label><input id="homeName" class="homeName" type="text" maxlength="40" value="${escape(home().name)}"><button id="exit" class="back full">玄関から共用廊下へ戻る</button>`:''}`;
+ const p=current(),slot=home().slots[p.id];$('content').innerHTML=`<small>${escape(p.zone)} · ${String(index+1).padStart(2,'0')} / ${places.length}</small><h2>${escape(p.name)}</h2>${practice?practiceHTML(slot):`<p class="count">住戸の記憶 ${n} / ${places.length}</p><label for="word">ここに置く、覚えたい言葉</label><input id="word" type="text" maxlength="40" placeholder="例：空を飛ぶりんご" value="${escape(slot.word)}"><label for="story">この場所と結びつけるイメージ</label><textarea id="story" maxlength="500" placeholder="家具と記憶が一緒に動く、変わった場面を想像します。">${escape(slot.story)}</textarea><button id="save" class="full">この場所に置く</button><p class="note">言葉は景色の中に札で表示されます。</p><div class="row"><button id="prev" class="secondary" ${index===0||practice?'disabled':''}>← 前の場所</button><button id="next" class="secondary" ${index===places.length-1||practice?'disabled':''}>次の場所 →</button></div><label for="places">場所へ移動</label><select id="places">${places.map((p,i)=>`<option value="${i}" ${i===index?'selected':''}>${String(i+1).padStart(2,'0')} ${escape(p.zone)} / ${escape(p.name)}${home().slots[p.id].word?' ●':''}</option>`).join('')}</select>${miniMap()}<div class="separator"></div><h3>頭の中で、もう一度歩く</h3><div class="row"><button id="practiceAll" class="secondary" ${n?'':'disabled'}>住戸全体で練習</button><button id="practiceZone" class="secondary" ${places.some(p=>p.zone===current().zone&&home().slots[p.id].word)?'':'disabled'}>この部屋で練習</button></div><button id="review" class="full secondary" ${Object.values(home().slots).some(s=>s.word&&s.due<=Date.now())?'':'disabled'}>復習する記憶を巡る</button><button id="sample" class="back">最初の6地点の空きに見本を置く</button><label for="homeName">この住戸の名前</label><input id="homeName" class="homeName" type="text" maxlength="40" value="${escape(home().name)}"><button id="exit" class="back full">玄関から共用廊下へ戻る</button>`}`;
  bind('save',()=>{persistForm();render();});if($('word')){for(const id of ['word','story'])$(id).addEventListener('change',persistForm);}
  bind('prev',()=>go(index-1));bind('next',()=>go(index+1));if($('places'))$('places').onchange=e=>go(+e.target.value);
- bind('exit',()=>{persistForm();scene.exit(()=>{inside=false;opened=false;practice=null;render();});});
- bind('sample',()=>{persistForm();samples.forEach((a,i)=>{if(!home().slots[places[i].id].word)put(home(),places[i].id,...a);});save();sync();render();});
+ bind('exit',exitHome);
+ bind('sample',()=>{persistForm();samples.forEach((a,i)=>{if(!home().slots[places[i].id].word&&!home().slots[places[i].id].story)put(home(),places[i].id,...a);});save();sync();render();});
  if($('homeName'))$('homeName').onchange=e=>{home().name=e.target.value.trim()||`${home().number}号室`;save();};
  bind('practiceAll',()=>startPractice('all'));bind('practiceZone',()=>startPractice('zone'));bind('review',()=>startPractice('due'));
- bind('reveal',()=>{practice.revealed=true;render();});bind('correct',()=>grade(true));bind('again',()=>grade(false));bind('practiceNext',()=>{practice.cursor++;if(practice.cursor===practice.queue.length){practice=null;sync();render();$('status').textContent='練習が終わりました。復習日を保存しました。';}else{practice.revealed=false;practice.graded=false;go(practice.queue[practice.cursor],true);}});bind('stopPractice',()=>{practice=null;$('blind').hidden=true;sync();render();});bind('hideRoom',()=>{$('blind').hidden=false;});
+ bind('reveal',()=>{$('blind').hidden=true;practice.revealed=true;render();});bind('correct',()=>grade(true));bind('again',()=>grade(false));bind('practiceNext',()=>{
+  $('blind').hidden=true;
+  if(practice.cursor+1===practice.queue.length){
+   practice.finished=true;render();showPlace();
+  }else{
+   practice.cursor++;practice.revealed=false;practice.graded=false;
+   go(practice.queue[practice.cursor]);
+  }
+ });
+ bind('stopPractice',stopPractice);bind('hideRoom',()=>{$('blind').hidden=false;});
  }
  if($('mapDetails'))$('mapDetails').ontoggle=e=>mapOpen=e.target.open;
  if(busy){$('content').querySelectorAll('button,input,select,textarea').forEach(el=>el.disabled=true);}
 }
-function practiceHTML(slot){return `<div class="practice"><small>思い出す練習 ${practice.cursor+1} / ${practice.queue.length}</small><p>この場所に、何を置きましたか？<br>言葉と場面を思い出してみましょう。</p><button id="hideRoom" class="secondary full">景色も隠して思い浮かべる</button></div>${practice.revealed?`<div class="answer"><strong>${escape(slot.word)}</strong><p>${escape(slot.story)}</p></div>${practice.graded?'<button id="practiceNext" class="full">次へ進む →</button>':'<div class="row"><button id="correct">思い出せた</button><button id="again" class="secondary">もう一度</button></div>'}`:'<button id="reveal" class="full">答えを見る</button>'}<button id="stopPractice" class="back full">練習を終える</button>`;}
-function go(i,practicing=false){if(busy||i<0||i>=places.length)return;persistForm();scene.visit(i,()=>{index=i;render();sync();document.querySelector('aside').scrollTop=0;});}
-function startPractice(mode){persistForm();const queue=places.map((p,i)=>({p,i,s:home().slots[p.id]})).filter(({p,s})=>s.word&&(mode!=='zone'||p.zone===current().zone)&&(mode!=='due'||s.due<=Date.now())).map(a=>a.i);if(!queue.length)return;window.kiokuEvent?.(mode==='due'?'review_start':'practice_start');practice={queue,cursor:0,revealed:false,graded:false};sync();go(queue[0],true);}
-function grade(success){if(!practice||practice.graded||!practice.revealed)return;assess(home().slots[current().id],success);practice.graded=true;save();render();}
+function practiceHTML(slot){return `<div class="practice"><small>${practice.retry?'再挑戦':'思い出す練習'} ${practice.cursor+1} / ${practice.queue.length}</small><p>この場所に、何を置きましたか？<br>言葉と場面を思い出してみましょう。</p><button id="hideRoom" class="secondary full">景色も隠して思い浮かべる</button></div>${practice.revealed?`<div class="answer"><strong>${escape(slot.word)}</strong><p>${escape(slot.story)}</p></div>${practice.graded?`<button id="practiceNext" class="full">${practice.cursor+1===practice.queue.length?'結果を見る':'次へ進む →'}</button>`:'<div class="row"><button id="correct">思い出せた</button><button id="again" class="secondary">あとで再挑戦</button></div>'}`:'<button id="reveal" class="full">答えを見る</button>'}<button id="stopPractice" class="back full">練習を終える</button>`;}
+function stopPractice(){
+ practice=null;$('blind').hidden=true;sync();render();showPlace();
+}
+function exitHome(){
+ persistForm();$('blind').hidden=true;
+ scene.exit(()=>{inside=false;opened=false;practice=null;index=0;sync();render();showPlace();});
+}
+function go(i){
+ if(busy||i<0||i>=places.length)return;
+ persistForm();
+ scene.visit(i,()=>{index=i;render();sync();showPlace();});
+}
+function startPractice(mode){
+ persistForm();
+ const queue=places.map((p,i)=>({p,i,s:home().slots[p.id]}))
+  .filter(({p,s})=>s.word&&(mode!=='zone'||p.zone===current().zone)&&(mode!=='due'||s.due<=Date.now()))
+  .map(a=>a.i);
+ if(!queue.length)return;
+ window.kiokuEvent?.(mode==='due'?'review_start':'practice_start');
+ runPractice(queue,false);
+}
+function runPractice(queue,retry){
+ practice={queue,retry,missed:[],cursor:0,revealed:false,graded:false,finished:false};
+ $('blind').hidden=true;sync();go(queue[0]);
+}
+function grade(success){
+ if(!practice||practice.graded||!practice.revealed)return;
+ if(!success)practice.missed.push(index);
+ // A same-session retry must not push tomorrow's review further away.
+ if(!practice.retry){assess(home().slots[current().id],success);save();}
+ practice.graded=true;render();
+}
 function download(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`記憶の住戸_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 try{scene=createScene($('view'),{onBusy:v=>{busy=v;$('pause').textContent='一時停止';render();},onError:error});await scene.lighting;ready=true;scene.setReduced(state.reduced);scene.reset(home().number);sync();$('loading').hidden=true;render();}catch(e){error('3Dを開始できませんでした。ページを再読み込みしてください。');$('loading').textContent='3Dの読み込みに失敗しました';console.error(e);}
 bind('settingsButton',()=>{persistForm();$('reduced').checked=state.reduced;$('settings').showModal();});$('reduced').onchange=e=>{state.reduced=e.target.checked;scene?.setReduced(state.reduced);save();};bind('export',()=>{persistForm();download();});$('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1500000)throw Error('ファイルが大きすぎます。');const next=validate(JSON.parse(await file.text()));download();localStorage.setItem(KEY,JSON.stringify(next));state=next;blocked=false;inside=false;opened=false;index=0;practice=null;scene.reset(home().number);scene.setReduced(state.reduced);sync();render();$('importStatus').textContent='読み込みました。玄関から始められます。';}catch(err){$('importStatus').textContent=`読み込めませんでした：${err.message}`;}e.target.value='';};

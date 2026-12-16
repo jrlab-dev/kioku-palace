@@ -31,25 +31,31 @@ function display(heading, description, place, withItem = false) {
   question.focus({ preventScroll: true });
   get("experience").scrollIntoView({ block: "start" });
 }
-function quiz(i, score) {
-  if (i === 0) window.kiokuEvent?.("quiz_start");
-  if (i === stops.length) window.kiokuEvent?.("quiz_complete");
-  if (i === stops.length) {
+function quiz(i, round = stops, missed = []) {
+  const retry = round !== stops;
+  if (!retry && i === 0) window.kiokuEvent?.("quiz_start");
+  if (i === round.length) {
+    if (!retry) window.kiokuEvent?.("quiz_complete");
     display(
-      "3問中" + score + "問正解",
-      score === 3
-        ? "今度は絵を見ずに、鳥居から石灯籠まで声に出してみましょう。"
-        : "迷った場所の音や動きをもう一度思い浮かべてみましょう。",
+      (retry ? "復習　" : "") + round.length + "問中" + (round.length - missed.length) + "問正解",
+      missed.length
+        ? "もう一度思い出す場所は、" + missed.map((s) => s.place).join("、") + "です。"
+        : "今度は絵を見ずに、鳥居から石灯籠まで声に出してみましょう。",
     );
-    action("もう一度試す", () => quiz(0, 0));
+    if (missed.length) {
+      action("間違えた" + missed.length + "問をもう一度", () => quiz(0, missed));
+    }
+    if (missed.length < stops.length) {
+      action("全3問をもう一度", () => quiz(0), missed.length ? "text-link" : "button");
+    }
     const link = element("a", "神社を歩く →", "text-link");
     link.href = "trial/";
     options.append(link);
     return;
   }
-  const stop = stops[i];
+  const stop = round[i];
   display(
-    "第" + (i + 1) + "問　" + stop.place + "にあったのは？",
+    (retry ? "復習 " + (i + 1) + " / " + round.length + "　" : "第" + (i + 1) + "問　") + stop.place + "にあったのは？",
     "頭の中で場面を思い出してから、選んでください。",
     stop,
   );
@@ -69,8 +75,8 @@ function quiz(i, score) {
           stop,
           true,
         );
-        action(i === 2 ? "結果を見る" : "次の場所へ →", () =>
-          quiz(i + 1, score + Number(correct)),
+        action(i === round.length - 1 ? "結果を見る" : "次の場所へ →", () =>
+          quiz(i + 1, round, correct ? missed : [...missed, stop]),
         );
       },
       "choice",
@@ -81,7 +87,7 @@ get("start").hidden = false;
 get("start").onclick = () => {
   get("learn").hidden = true;
   get("quiz").hidden = false;
-  quiz(0, 0);
+  quiz(0);
 };
 get("again").onclick = () => {
   get("learn").hidden = false;
@@ -140,7 +146,7 @@ function refresh() {
     document
       .querySelectorAll('[data-status="' + key + '"]')
       .forEach((el) => (el.textContent = label));
-    notify(name, key + ".html", n);
+    notify(name, key === "conbini" ? "conbini-v2/" : key + ".html", n);
   }
   const mountain = read("palace_mountain_v2");
   const { n, label } = status(
@@ -154,11 +160,16 @@ function refresh() {
   get("mountain").textContent = label || (resume ? "続きから" : "");
   notify("山の上の神社", "trial/", n, resume);
   const flat = read("palace_residence_v1");
-  const active = flat?.homes?.[flat.active];
-  const count = Object.values(active?.slots || {}).filter(
-    (s) => s?.word && Number.isFinite(s.due) && s.due <= now.getTime(),
-  ).length;
-  get("flat").textContent = count ? "今の住戸の復習 " + count + "件" : "";
+  const homes = Array.isArray(flat?.homes) ? flat.homes : [];
+  const dates = homes.flatMap((h) =>
+    Object.values(h?.slots || {}).filter((s) => s?.word && Number.isFinite(s.due)).map((s) => s.due),
+  );
+  const count = dates.filter((date) => date <= now.getTime()).length;
+  get("flat").textContent = count
+    ? "全住戸の復習 " + count + "件"
+    : dates.length ? "次の復習 " + new Date(Math.min(...dates)).toLocaleString("ja-JP", {
+        month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
+      }) + "から" : "";
   notify("マンション", "residence/", count);
   due.hidden = !due.childElementCount;
 }
