@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>夜のコンビニで買い物リストを覚える｜記憶の宮殿ゲーム</title>
+<title>EASY MART｜夜のコンビニで買い物リストを覚える｜記憶の宮殿ゲーム</title>
 <meta name="description" content="駐車場から自動ドアを通って店内へ。飲み物の棚やレジなど20か所、または中央の棚を含む30か所に、買い物リストや自分で決めた言葉を置いて覚えます。">
 <link rel="canonical" href="https://kioku.jr-genius.jp/conbini-v2/">
 <link rel="preload" as="fetch" href="./store.glb?v=sandwich20261003" crossorigin>
@@ -87,6 +87,8 @@
   #panel { width:min(94vw,480px); max-height:86vh; overflow-y:auto;
     background:#141b26; border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:26px 22px; }
   #panel h1 { font-size:22px; line-height:1.4; margin-bottom:6px; }
+  #panel h1.mart { display:flex; align-items:center; gap:10px; font-weight:900; font-size:clamp(20px,6vw,26px); margin-bottom:12px; }
+  .mart canvas { width:min(100%,230px); height:auto; border-radius:5px; }
   #panel h2 { font-size:13px; color:#ffd400; letter-spacing:.16em; margin-bottom:14px; }
   #panel p { font-size:15px; line-height:1.75; color:#dbe2ea; margin-bottom:12px; }
   #panel ol { margin:0 0 16px 20px; }
@@ -139,8 +141,9 @@
 </script>
 
 <script type="module">
-import {dressStore} from './store.js?v=evening1';
+import {dressStore} from './store.js?v=easyf1';
 import * as THREE from 'three';
+import {menuLogo,lightBoxes} from '../guide/easy-mart.js?v=easyf1';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { DRACOLoader } from './vendor/loaders/DRACOLoader.js';
 
@@ -149,7 +152,7 @@ import { DRACOLoader } from './vendor/loaders/DRACOLoader.js';
    ・実物の日本のコンビニ配置に忠実（間口12m×奥行15m）
    ・左回り（反時計回り）・駐車場起点 → 外周20か所 → 中央の島10か所
    ・ガラス面は半透明：外から見える店内＝中に入った時の店内（同一3D空間）
-   ・看板は明るい黄色（文字なし）
+   ・看板はEASY MARTのロゴと笑顔
    ========================================================= */
 
 // ---------- 覚える中身 ----------
@@ -281,7 +284,7 @@ let doorOpen=0,doorLF=null,doorRF=null;
 const doorL=new THREE.Group(),doorR=new THREE.Group();
 const DOOR={x:-1.5,z:6.06,closedL:-2.1,closedR:-.9,frameL:-1.575,frameR:-1.425,stroke:1.06,near:3.6};
 doorL.position.x=DOOR.closedL;doorR.position.x=DOOR.closedR;scene.add(doorL,doorR);
-document.getElementById('panel').innerHTML='<h1>コンビニを準備しています</h1><p id="assetProgress">3Dデータを読み込んでいます…</p>';
+document.getElementById('panel').innerHTML='<h1>EASY MARTを準備しています</h1><p id="assetProgress">3Dデータを読み込んでいます…</p>';
 let artScene;
 try {
  const draco=new DRACOLoader().setDecoderPath('./vendor/draco/');
@@ -300,6 +303,7 @@ try {
  scene.add(artScene);scene.updateMatrixWorld(true);
  for(const o of leaves)(o.name.startsWith('DoorL_')?doorL:doorR).attach(o);
  dressStore(scene,artScene);
+ await lightBoxes(THREE,scene);
  // Fine steam sprites preserve the original warmer animation without adding lights.
  const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d');const grad=g.createRadialGradient(32,32,0,32,32,30);grad.addColorStop(0,'rgba(255,255,255,.3)');grad.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=grad;g.fillRect(0,0,64,64);
  for(let i=0;i<3;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false,opacity:.4}));sp.position.set(-4.94,1.35,.2+i*.23);sp.scale.setScalar(.08);sp.userData={baseY:1.27,seed:i};scene.add(sp);steamMeshes.push(sp);}
@@ -524,8 +528,8 @@ function showModeSelect(){
   const savedNote = (!due.length && saved.length)
     ? `<p style="margin-top:10px;font-size:13px;opacity:.75">復習の予定：${saved.length}件（次は ${saved.map(x=>x.next).sort()[0]}）</p>` : '';
   showOverlay(`
-    <h2>第2の宮殿</h2>
-    <h1>コンビニ</h1>
+    <h2>第2の宮殿　夜のコンビニ</h2>
+    <h1 class="mart">EASY MART</h1>
     <p>覚えたいものを、道すじの決まった場所に「置いて」きます。あとで同じ道をもう一度歩くと、置いたものが勝手に出てきます。これが記憶の宮殿です。</p>
     ${dueBtn}
     <p style="margin-top:4px">${due.length ? 'あたらしく覚えるなら、こちらです。' : 'まずはどちらで遊ぶか選んでください。'}</p>
@@ -535,8 +539,9 @@ function showModeSelect(){
 <span style="font-size:12px;font-weight:600;opacity:.75">覚えたいものを入力する${hasMy?'（前回の入力あり）':''}</span></button>
     ${savedNote}
     <p style="margin-top:16px;font-size:13px;text-align:center">
-      <a href="https://kioku.jr-genius.jp/" style="color:#8fc0e8">← 記憶の宮殿の入口へ（ほかの宮殿・変換ドリル）</a></p>
+      <a href="https://kioku.jr-genius.jp/" style="color:#8fc0e8">← 記憶の宮殿の入口へ</a></p>
   `);
+  menuLogo(el.panel.querySelector('.mart'));
   if(due.length) document.getElementById('reviewBtn').onclick = ()=>{ hideOverlay(); startReview(due[0]); };
   document.getElementById('errandBtn').onclick = ()=>{ S.pendingMode='errand'; showCountSelect(); };
   document.getElementById('myBtn').onclick    = ()=>{ S.pendingMode='my';     showCountSelect(); };
@@ -587,7 +592,7 @@ function showCountSelect(){
   el.card.classList.add('hidden');
   showOverlay(`
     <h2>何か所で遊ぶ？</h2>
-    <h1>コンビニをどこまで回るか選ぶ</h1>
+    <h1>EASY MARTのコースを選ぶ</h1>
     <div class="tipBox">
       <div class="t">コンビニの動線</div>
       <div class="b">駐車場から入り、<b>左回り</b>で外周を1周するのが1周目（やさしい）。中央の島を回る2周目を足すと、似た棚が並んで少し難しくなります。</div>
@@ -620,7 +625,7 @@ function showIntro(){
   const loop2 = STATIONS.length > 20;
   showOverlay(`
     <h2>第2の宮殿</h2>
-    <h1>コンビニに、${title}を置いてくる</h1>
+    <h1>EASY MARTに${title}を置く</h1>
     <ol>
       <li>駐車場から入り、店内を左回りで回って ${STATIONS.length}か所に品物を置く</li>
       <li>品物を消して、もう一度同じ道を歩く</li>

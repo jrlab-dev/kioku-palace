@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>コンビニの売り場で覚える（従来版）｜記憶の宮殿ゲーム</title>
+<title>EASY MART｜コンビニの売り場で覚える（従来版）｜記憶の宮殿ゲーム</title>
 <meta name="description" content="コンビニの売り場を順番に回って記憶術を練習できます。20か所と30か所のコースから選び、冷蔵ケースやレジなどの違いを手がかりに思い出しましょう。">
 <link rel="canonical" href="https://kioku.jr-genius.jp/conbini.html">
 <style>
@@ -85,6 +85,8 @@
   #panel { width:min(94vw,480px); max-height:86vh; overflow-y:auto;
     background:#141b26; border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:26px 22px; }
   #panel h1 { font-size:22px; line-height:1.4; margin-bottom:6px; }
+  #panel h1.mart { display:flex; align-items:center; gap:10px; font-weight:900; font-size:clamp(20px,6vw,26px); margin-bottom:12px; }
+  .mart canvas { width:min(100%,230px); height:auto; border-radius:5px; }
   #panel h2 { font-size:13px; color:#ffd400; letter-spacing:.16em; margin-bottom:14px; }
   #panel p { font-size:15px; line-height:1.75; color:#dbe2ea; margin-bottom:12px; }
   #panel ol { margin:0 0 16px 20px; }
@@ -138,13 +140,14 @@
 
 <script type="module">
 import * as THREE from 'three';
+import {menuLogo,lightBoxes} from './guide/easy-mart.js?v=easyf1';
 
 /* =========================================================
    記憶の宮殿ゲーム ── 第2の宮殿「コンビニ」（実物忠実・作り直し版）
    ・実物の日本のコンビニ配置に忠実（間口12m×奥行15m）
    ・左回り（反時計回り）・駐車場起点 → 外周20か所 → 中央の島10か所
    ・ガラス面は半透明：外から見える店内＝中に入った時の店内（同一3D空間）
-   ・看板は明るい黄色（文字なし）
+   ・看板はEASY MARTのロゴと笑顔
    ========================================================= */
 
 /* ▼▼▼ ここに商品テクスチャを差し込む ▼▼▼
@@ -326,7 +329,7 @@ texTile.repeat.set(6, 8);
 const texAsphalt = makeGroundTex('#3a3e46', ['#34383f','#40444c','#2e3239'], 1200, 3);
 texAsphalt.repeat.set(8, 6);
 
-/* 看板の品名テクスチャ（カテゴリ名）。店名看板は文字なし・黄色。 */
+/* 看板の品名テクスチャ（カテゴリ名）。店名は共通の看板に描画。 */
 function signTexture(text, bg, fg){
   const cv=document.createElement('canvas'); cv.width=256; cv.height=72;
   const g=cv.getContext('2d');
@@ -532,13 +535,14 @@ function car(x,z,body){
 car(-4, 16, M.bodyW);
 car(4, 12, M.bodyB);
 
-// 看板塔（駐車場からのランドマーク・明るい黄色・文字なし）
+// 看板塔（駐車場からのランドマーク・EASY MART）
 function poleSign(x,z){
-  box(0.6, 5.4, 0.6, M.metal, x, 2.7, z);                // 柱
+  box(0.36, 4.2, 0.36, M.metal, x, 2.1, z);                // 柱
   box(2.6, 2.0, 0.4, M.yellow, x, 5.2, z);              // 看板ボックス（黄色）
-  box(0.5, 0.5, 0.5, M.lamp, x, 6.3, z);                // 上天灯
+  box(0.5, 0.16, 0.25, M.lamp, x, 6.28, z);                // 上天灯
 }
 poleSign(5, 9);
+await lightBoxes(THREE,scene,true);
 
 // 街灯
 { box(0.2, 6.0, 0.2, M.metal, -4, 3.0, 11);
@@ -597,8 +601,6 @@ box(13.0, 0.3, 1.5, M.wallOut, 0, ROOM.h + 0.1, ROOM.zFront + 0.75);    // 張�
 box(13.0, 0.85, 0.3, M.yellow, 0, ROOM.h - 0.35, ROOM.zFront + 1.4);    // ひさし前面の黄色看板帯（垂直面）
 [ROOM.halfX - 0.3, -(ROOM.halfX - 0.3)].forEach(px=>                      // ひさしを支える装飾柱（両端）
   box(0.18, ROOM.h, 0.18, M.metal, px, ROOM.h/2, ROOM.zFront + 1.35));
-// 入口上の看板（明るい黄色・文字なし）
-box(8.0, 0.9, 0.3, M.yellow, 0, 3.15, ROOM.zFront + 0.1);
 // 建物の屋根・柱で箱型平屋を形作る
 box(13.0, 0.3, 16.0, M.wallOut, 0, ROOM.h + 0.1, -1.5);    // 屋根（店+軒先）
 // 角柱（ファサード）
@@ -1150,8 +1152,8 @@ function showModeSelect(){
   const savedNote = (!due.length && saved.length)
     ? `<p style="margin-top:10px;font-size:13px;opacity:.75">復習の予定：${saved.length}件（次は ${saved.map(x=>x.next).sort()[0]}）</p>` : '';
   showOverlay(`
-    <h2>第2の宮殿</h2>
-    <h1>コンビニ</h1>
+    <h2>第2の宮殿　夜のコンビニ</h2>
+    <h1 class="mart">EASY MART</h1>
     <p>覚えたいものを、道すじの決まった場所に「置いて」きます。あとで同じ道をもう一度歩くと、置いたものが勝手に出てきます。これが記憶の宮殿です。</p>
     ${dueBtn}
     <p style="margin-top:4px">${due.length ? 'あたらしく覚えるなら、こちらです。' : 'まずはどちらで遊ぶか選んでください。'}</p>
@@ -1161,8 +1163,9 @@ function showModeSelect(){
 <span style="font-size:12px;font-weight:600;opacity:.75">覚えたいものを入力する${hasMy?'（前回の入力あり）':''}</span></button>
     ${savedNote}
     <p style="margin-top:16px;font-size:13px;text-align:center">
-      <a href="index.html" style="color:#8fc0e8">← 記憶の宮殿の入口へ（ほかの宮殿・変換ドリル）</a></p>
+      <a href="index.html" style="color:#8fc0e8">← 記憶の宮殿の入口へ</a></p>
   `);
+  menuLogo(el.panel.querySelector('.mart'));
   if(due.length) document.getElementById('reviewBtn').onclick = ()=>{ hideOverlay(); startReview(due[0]); };
   document.getElementById('errandBtn').onclick = ()=>{ S.pendingMode='errand'; showCountSelect(); };
   document.getElementById('myBtn').onclick    = ()=>{ S.pendingMode='my';     showCountSelect(); };
@@ -1213,7 +1216,7 @@ function showCountSelect(){
   el.card.classList.add('hidden');
   showOverlay(`
     <h2>何か所で遊ぶ？</h2>
-    <h1>コンビニをどこまで回るか選ぶ</h1>
+    <h1>EASY MARTのコースを選ぶ</h1>
     <div class="tipBox">
       <div class="t">コンビニの動線</div>
       <div class="b">駐車場から入り、<b>左回り</b>で外周を1周するのが1周目（やさしい）。中央の島を回る2周目を足すと、似た棚が並んで少し難しくなります。</div>
@@ -1246,7 +1249,7 @@ function showIntro(){
   const loop2 = STATIONS.length > 20;
   showOverlay(`
     <h2>第2の宮殿</h2>
-    <h1>コンビニに、${title}を置いてくる</h1>
+    <h1>EASY MARTに${title}を置く</h1>
     <ol>
       <li>駐車場から入り、店内を左回りで回って ${STATIONS.length}か所に品物を置く</li>
       <li>品物を消して、もう一度同じ道を歩く</li>

@@ -131,7 +131,7 @@ function refresh() {
     : [];
   for (const [key, name] of [
     ["jinja", "神社（従来版）"],
-    ["conbini", "コンビニ"],
+    ["conbini", "EASY MART"],
     ["home", "写真や言葉の宮殿"],
   ]) {
     const { label, n } = status(

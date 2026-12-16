@@ -109,7 +109,7 @@ export function dressStore(scene,model){
  function shelf(x,z,w,a,title,type,base){
    const front=(t,u,y,v,sw,sh)=>panel(t,x+u*Math.cos(a)+v*Math.sin(a),y,z-u*Math.sin(a)+v*Math.cos(a),sw,sh,a);
    const tall=type!=='low',levels=tall?[.34,.73,1.12,1.51]:[.18,.51,.84,1.17],d=type==='side'?.4:tall?.45:.22;
-   if(title)front(print(title,'PALACE  MART',colors[base%6]),0,2.145,d-.042,Math.min(w*.87,.66),.185);
+   if(title)front(print(title,'EASY MART',colors[base%6]),0,2.145,d-.042,Math.min(w*.87,.66),.185);
    const n=Math.floor(w/.2);
    levels.forEach((y,k)=>{
      const i=(base+k%2);
@@ -142,7 +142,6 @@ export function dressStore(scene,model){
  // Small backlit displays on the shopfront and station details.
  for(const [x,t,sub,bg] of [[-4.72,'挽きたて','COFFEE','#644131'],[-3.27,'お弁当','毎日できたて','#ad3b24'],[4.99,'朝ごはん','おにぎり','#226154']]){
    panel(print(t,sub,bg),x,1.66,6.032,.69,.57);
-   panel(print('PALACE','MART','#4e5760'),x,1.66,6.028,.69,.57,pi);
  }
  for(const x of [-5.94,5.94])box('#444e57',x,1.35,6.13,.118,2.7,.14);
  for(const y of [2.9,3.42])box('#333944',0,y,6.255,12.29,.04,.014);
@@ -176,7 +175,7 @@ export function dressStore(scene,model){
    panel(print(t,sub,col),x,1.4,z,.66,.16);
  }
  for(const [x,z,t] of [[.5,2.035,'加工食品'],[2,-.966,'お菓子']]){
-   box('#333942',x,1.4,z+.04,.68,.185,.04);panel(print(t,'PALACE MART','#375b63'),x,1.4,z,.66,.16,pi);
+   box('#333942',x,1.4,z+.04,.68,.185,.04);panel(print(t,'EASY MART','#375b63'),x,1.4,z,.66,.16,pi);
  }
  finish();
 }
