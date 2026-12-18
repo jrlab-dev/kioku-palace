@@ -45,8 +45,11 @@ function quiz(i, round = stops, missed = []) {
     if (missed.length) {
       action("間違えた" + missed.length + "問をもう一度", () => quiz(0, missed));
     }
+    const room = element("a", "3Dで自分の言葉を置く →", missed.length ? "text-link" : "button");
+    room.href = "residence/";
+    options.append(room);
     if (missed.length < stops.length) {
-      action("全3問をもう一度", () => quiz(0), missed.length ? "text-link" : "button");
+      action("全3問をもう一度", () => quiz(0), "text-link");
     }
     const link = element("a", "神社を歩く →", "text-link");
     link.href = "trial/";

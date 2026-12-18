@@ -78,6 +78,7 @@
 
   const allowed = game === 'guide' ? ['quiz_start', 'quiz_complete'] :
     ['game_start', 'game_resume', 'review_start', 'practice_start'];
+  if (game === 'residence') allowed.push('guided_start', 'guided_complete');
   window.kiokuEvent = event => {
     if (allowed.includes(event)) tag('event', event, {send_to:id, game});
   };

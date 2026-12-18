@@ -12,3 +12,20 @@
  #view{height:41dvh;min-height:0}
  #content :is(input,textarea,select,button,summary){scroll-margin-top:calc(41dvh + 6px)}
 }
+
+#content .intro, #content .note, #content .back, #status, #content small { color:#506354 }
+#content .note, #content .back, .guideLink { font-size:13px }
+.guideLink { display:inline-block; padding:12px 0; text-underline-offset:4px }
+.score { text-wrap:balance }
+.guided label { font-size:14px; color:#36513e }
+.guided h2:focus { outline:none }
+.guided .example { border-left:3px solid #ac783a; padding-left:12px; font-size:15px; overflow-wrap:anywhere }
+.guided .answer p { font-size:15px; margin-bottom:0 }
+.guided .answer p, .guided .example { white-space:pre-line }
+@media(max-width:650px){
+ #content .intro { margin:8px 0; line-height:1.7 }
+ .guided h2 { font-size:20px; margin:5px 0 }
+ .score { text-wrap:balance }
+.guided label { margin-top:8px }
+ .guided .example { margin:10px 0 }
+}

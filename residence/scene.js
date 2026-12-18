@@ -314,11 +314,14 @@ export function createScene(container, { onBusy, onError }) {
     onBusy(false);
     cb?.();
   }
-  function enter(cb) {
+  function enter(cb, firstStop = false) {
     if (!frontOpen) return false;
     active = 0;
     stage = 'inside';
-    return move(places[0].stand, { ...point(400, 640), y: 1.5 }, cb);
+    return move(places[0].stand, { ...point(400, 640), y: 1.5 }, () => {
+      if (firstStop) focusEntrance();
+      cb?.();
+    });
   }
   function visit(i, cb) {
     if (stage !== 'inside') return false;

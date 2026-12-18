@@ -1,6 +1,6 @@
 import {places,rooms} from './layout.js';
 import {KEY,initial,validate,makeHome,nextNumber,put,assess,samples} from './memory.js';
-import {createScene} from './scene.js?v=daylight-5';
+import {createScene} from './scene.js?v=play3';
 const $=id=>document.getElementById(id),escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=initial(),blocked=false;try{const saved=localStorage.getItem(KEY);if(saved)state=validate(JSON.parse(saved));}catch(e){blocked=true;$('error').hidden=false;$('error').textContent='保存データを読み取れませんでした。元のデータを守るため自動保存を止めています。';}
 let inside=false,opened=false,index=0,busy=false,ready=false,scene,practice=null,mapOpen=false;
@@ -38,18 +38,80 @@ function corridorReview(){
 function switchHome(i){
  state.active=i;opened=false;index=0;save();scene.reset(home().number);sync();render();showPlace();
 }
-function enter(review=false){
+// The first three locations share the regular home and review schedule.
+const firstThree = [0, 1, 2];
+const prompts = [
+ ['りんご', word => '下駄箱を開けたら、「' + word + '」が勢いよく飛び出す。'],
+ ['牛乳', word => '玄関の段差を踏むと、足元から「' + word + '」が噴き出す。'],
+ ['パン', word => 'ベッドの上で、大きな「' + word + '」がぽんぽん跳ねる。'],
+];
+let guided = false;
+function threeIntro() {
+ const count = firstThree.filter(i => home().slots[places[i].id].word).length;
+ return `<small>記憶のマンション · ${home().number}号室</small>
+  <h2>3つの場所に、3つの言葉</h2>
+  <p class="intro">下駄箱、玄関の段差、ベッドを巡ります。言葉を置いたら、札を隠してもう一度歩きましょう。</p>
+  ${corridorReview()}
+  <button class="full" id="three">3語で練習${count ? '（'+count+'語配置済み）' : 'を始める →'}</button>
+  <p class="note">${count ? '置いた言葉はそのまま使います。別の言葉で試すには、新しい住戸を作ってください。' : '自分の言葉か見本を選べます。置いた言葉はこのブラウザに残ります。'}</p>
+  <div class="separator"></div><h3>自由に歩く · 27か所</h3>`;
+}
+function renderGuide() {
+ const slot = home().slots[current().id];
+ const [sample, story] = prompts[index];
+ const name = index === 1 ? '上がり框（玄関の段差）' : current().name;
+ const next = index === 2 ? '札を隠して思い出す' : '次の場所へ →';
+ $('content').innerHTML = `<div class="guided">
+  <small>3語で練習　${index+1} / 3</small>
+  <h2 tabindex="-1">${escape(name)}</h2>
+  ${slot.word ? `
+   <div class="answer"><strong>${escape(slot.word)}</strong><p>${escape(slot.story || story(slot.word))}</p></div>
+   <p class="intro">場面を思い浮かべてから進みましょう。</p>
+   <button class="full" id="guideNext">${next}</button>` : `
+   <label for="guideWord">ここで覚えたい言葉</label>
+   <input id="guideWord" type="text" maxlength="40" autocomplete="off" placeholder="例：${sample}">
+   <p class="example" id="imageHint"></p>
+   <button class="full" id="placeWord">見本の「${sample}」を置く</button>`}
+  <button class="back full" id="freeMode">自由に歩く・言葉を編集する</button></div>`;
+ const input = $('guideWord');
+ if (input) {
+  function preview() {
+   const word = input.value.trim();
+   $('imageHint').textContent = slot.story || story(word || sample);
+   $('placeWord').textContent = word ? 'この言葉を置く' : '見本の「' + sample + '」を置く';
+  }
+  input.addEventListener('input',preview);
+  preview();
+  bind('placeWord',()=>{
+   const word = input.value.trim() || sample;
+   // Preserve even a note saved without a word.
+   put(home(),current().id,word,slot.story || story(word));
+   save();sync();render();showPlace();
+  });
+ }
+ bind('guideNext',()=>{
+  if (index < 2) {go(index+1);return;}
+  guided=false;
+  window.kiokuEvent?.('practice_start');
+  runPractice(firstThree,false,true);
+ });
+ bind('freeMode',()=>{guided=false;render();showPlace();});
+ if(!busy) $('content').querySelector('h2').focus({preventScroll:true});
+}
+function enter(review=false,three=false){
  if(!opened)opened=scene.openFront();
  if(review)scene.sync(home().slots,true);
  scene.enter(()=>{
-  inside=true;index=0;
+  inside=true;index=0;guided=three;
   window.kiokuEvent?.('game_start');
+  if(three) window.kiokuEvent?.('guided_start');
   if(review && duePlaces(home()).length){startPractice('due');return;}
   render();sync();showPlace();
- });
+ },three);
 }
 function render(){if(!ready)return;$('homeLabel').textContent=`${home().number}号室 · 3LDK`;$('location').textContent=inside?current().zone:'共用廊下';$('walk').hidden=!busy;$('overview').disabled=busy;$('overview').hidden=!!practice;$('overview').textContent=scene.isOverview()?'元の場所に戻る':'住戸全体を見る';const n=Object.values(home().slots).filter(s=>s.word).length;
- if(!inside){$('content').innerHTML=`<small>YOUR APARTMENT</small><h2>${home().number}号室の前で。</h2><p class="intro">玄関の向こうは、ひとつの住まい。<br>いつもの道を歩きながら、家具に<br>記憶をひとつずつ置いていきます。</p><span class="badge">3LDK · 27の記憶の場所</span><div class="separator"></div>${corridorReview()}<button id="door" class="full ${opened?'secondary':''}">${opened?'玄関を閉める':'玄関を開ける'}</button>${opened?'<button id="enter" class="full">住戸に入る →</button>':'<p class="note">扉を開けるところから始めましょう。</p>'}<label for="homes">記憶の住戸</label><select id="homes">${state.homes.map((h,i)=>`<option value="${i}" ${i===state.active?'selected':''}>${h.number}号室${h.name===h.number+'号室'?'':' — '+escape(h.name)}${duePlaces(h).length?'（復習 '+duePlaces(h).length+'件）':''}</option>`).join('')}</select><div class="row"><button id="add" class="secondary">次の住戸をつくる</button></div><p class="note">この住戸には ${n} / ${places.length} 件の記憶があります。<br>別の住戸を増やしても、ここに置いた記憶は残ります。</p>${miniMap()}`;
+ if(!inside){$('content').innerHTML=`${threeIntro()}<button id="door" class="full ${opened?'secondary':''}">${opened?'玄関を閉める':'玄関を開ける'}</button>${opened?'<button id="enter" class="full">住戸に入る →</button>':'<p class="note">扉を開けるところから始めましょう。</p>'}<label for="homes">記憶の住戸</label><select id="homes">${state.homes.map((h,i)=>`<option value="${i}" ${i===state.active?'selected':''}>${h.number}号室${h.name===h.number+'号室'?'':' — '+escape(h.name)}${duePlaces(h).length?'（復習 '+duePlaces(h).length+'件）':''}</option>`).join('')}</select><div class="row"><button id="add" class="secondary">次の住戸をつくる</button></div><p class="note">この住戸には ${n} / ${places.length} 件の記憶があります。<br>別の住戸を増やしても、ここに置いた記憶は残ります。</p>${miniMap()}`;
+ bind('three',()=>enter(false,true));
  bind('door',()=>{opened=scene.openFront();render();});bind('enter',()=>enter());
  bind('fromDoor',()=>{
   const i=Number($('fromDoor').dataset.home);
@@ -58,11 +120,13 @@ function render(){if(!ready)return;$('homeLabel').textContent=`${home().number}�
  });
  $('homes').onchange=e=>switchHome(+e.target.value);
  bind('add',()=>{if(state.homes.length>=40){error('住戸は40戸まで作れます。');return;}state.homes.push(makeHome(nextNumber(state.homes)));switchHome(state.homes.length-1);});
+ }else if(guided){
+  renderGuide();
  }else if(practice?.finished){
   const {missed,queue,retry}=practice;
   const next=Math.min(...queue.map(i=>home().slots[places[i].id].due));
   $('content').innerHTML=`<small>${home().number}号室 · ${retry?'再挑戦':'練習'}の結果</small>
-   <h2>${queue.length}か所中${queue.length-missed.length}か所 思い出せました</h2>
+   <h2 class="score">${queue.length}か所中${queue.length-missed.length}か所 思い出せました</h2>
    ${missed.length?`<p class="note">もう一度　${missed.map(i=>escape(places[i].name)).join('、')}</p>
     <button class="full" id="retry">この${missed.length}か所だけもう一度</button>`:''}
    <p class="note">この練習の次回は ${reviewTime(next)} から</p>
@@ -82,7 +146,9 @@ function render(){if(!ready)return;$('homeLabel').textContent=`${home().number}�
  bind('reveal',()=>{$('blind').hidden=true;practice.revealed=true;render();});bind('correct',()=>grade(true));bind('again',()=>grade(false));bind('practiceNext',()=>{
   $('blind').hidden=true;
   if(practice.cursor+1===practice.queue.length){
-   practice.finished=true;render();showPlace();
+   practice.finished=true;
+   if(practice.three && !practice.retry) window.kiokuEvent?.('guided_complete');
+   render();showPlace();
   }else{
    practice.cursor++;practice.revealed=false;practice.graded=false;
    go(practice.queue[practice.cursor]);
@@ -115,18 +181,19 @@ function startPractice(mode){
  window.kiokuEvent?.(mode==='due'?'review_start':'practice_start');
  runPractice(queue,false);
 }
-function runPractice(queue,retry){
- practice={queue,retry,missed:[],cursor:0,revealed:false,graded:false,finished:false};
+function runPractice(queue,retry,three=false){
+ practice={queue,retry,three,missed:[],cursor:0,revealed:false,graded:false,finished:false};
  $('blind').hidden=true;sync();go(queue[0]);
 }
 function grade(success){
  if(!practice||practice.graded||!practice.revealed)return;
  if(!success)practice.missed.push(index);
  // A same-session retry must not push tomorrow's review further away.
- if(!practice.retry){assess(home().slots[current().id],success);save();}
+ const slot=home().slots[current().id];
+ if(!practice.retry && !(practice.three && slot.due>Date.now())){assess(slot,success);save();}
  practice.graded=true;render();
 }
 function download(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`記憶の住戸_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 try{scene=createScene($('view'),{onBusy:v=>{busy=v;$('pause').textContent='一時停止';render();},onError:error});await scene.lighting;ready=true;scene.setReduced(state.reduced);scene.reset(home().number);sync();$('loading').hidden=true;render();}catch(e){error('3Dを開始できませんでした。ページを再読み込みしてください。');$('loading').textContent='3Dの読み込みに失敗しました';console.error(e);}
-bind('settingsButton',()=>{persistForm();$('reduced').checked=state.reduced;$('settings').showModal();});$('reduced').onchange=e=>{state.reduced=e.target.checked;scene?.setReduced(state.reduced);save();};bind('export',()=>{persistForm();download();});$('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1500000)throw Error('ファイルが大きすぎます。');const next=validate(JSON.parse(await file.text()));download();localStorage.setItem(KEY,JSON.stringify(next));state=next;blocked=false;inside=false;opened=false;index=0;practice=null;scene.reset(home().number);scene.setReduced(state.reduced);sync();render();$('importStatus').textContent='読み込みました。玄関から始められます。';}catch(err){$('importStatus').textContent=`読み込めませんでした：${err.message}`;}e.target.value='';};
+bind('settingsButton',()=>{persistForm();$('reduced').checked=state.reduced;$('settings').showModal();});$('reduced').onchange=e=>{state.reduced=e.target.checked;scene?.setReduced(state.reduced);save();};bind('export',()=>{persistForm();download();});$('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>1500000)throw Error('ファイルが大きすぎます。');const next=validate(JSON.parse(await file.text()));download();localStorage.setItem(KEY,JSON.stringify(next));state=next;blocked=false;guided=false;inside=false;opened=false;index=0;practice=null;scene.reset(home().number);scene.setReduced(state.reduced);sync();render();$('importStatus').textContent='読み込みました。玄関から始められます。';}catch(err){$('importStatus').textContent=`読み込めませんでした：${err.message}`;}e.target.value='';};
 bind('overview',()=>{$('overview').textContent=scene.overview()?'元の場所に戻る':'住戸全体を見る';});bind('pause',()=>{$('pause').textContent=scene.pause()?'歩くのを再開':'一時停止';});bind('face',()=>scene.face());bind('left',()=>scene.turn(Math.PI/6));bind('right',()=>scene.turn(-Math.PI/6));bind('unblind',()=>{$('blind').hidden=true;});window.addEventListener('pagehide',persistForm);
