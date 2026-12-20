@@ -46,6 +46,16 @@ const prompts = [
  ['パン', word => 'ベッドの上で、大きな「' + word + '」がぽんぽん跳ねる。'],
 ];
 let guided = false;
+const lessonWords = (() => {
+ if (location.hash !== '#lesson') return [];
+ try {
+  const raw = sessionStorage.getItem('kioku.lesson');
+  sessionStorage.removeItem('kioku.lesson');
+  const values = JSON.parse(raw);
+  if (Array.isArray(values) && values.length===3 && values.every(v=>typeof v==='string' && v.trim() && v.length<=40)) return values;
+ } catch {}
+ return [];
+})();
 function threeIntro() {
  const count = firstThree.filter(i => home().slots[places[i].id].word).length;
  return `<small>記憶のマンション · ${home().number}号室</small>
@@ -80,6 +90,7 @@ function renderGuide() {
    $('imageHint').textContent = slot.story || story(word || sample);
    $('placeWord').textContent = word ? 'この言葉を置く' : '見本の「' + sample + '」を置く';
   }
+  if (lessonWords[index] && !slot.story) input.value=lessonWords[index];
   input.addEventListener('input',preview);
   preview();
   bind('placeWord',()=>{

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>記憶の宮殿の作り方｜3分で自分の3語を覚える無料体験</title>
+<meta name="description" content="記憶の宮殿（場所法）の作り方を、下駄箱・玄関の段差・ベッドの3か所で体験。自分の言葉を置いて隠し、順に思い出す練習から3Dの部屋へ。無料・登録不要。">
+<link rel="canonical" href="https://kioku.jr-genius.jp/tsukurikata.html">
+<meta property="og:image" content="https://kioku.jr-genius.jp/guide/room.webp">
+<script defer src="kioku-analytics.js?v=make1"></script>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#fcf8ed;color:#173e36;font:16px/1.8 system-ui,sans-serif;max-width:1060px;padding:0 5% 60px}a{color:#146351;font-weight:700;text-underline-offset:4px}nav{padding:18px 0;font-size:14px}header,form{display:grid;gap:24px;align-items:center}header{grid-template-columns:1fr 1fr}img{width:100%;border-radius:22px}h1,h2{line-height:1.45;margin:8px 0;text-wrap:balance}h1{font:700 clamp(26px,3vw,40px)/1.45 serif}small,b{color:#97411d;font-weight:bold}p{margin:10px 0}section{background:white;border:1px solid #dfdccd;border-radius:22px;padding:clamp(16px,3vw,32px);margin:22px 0}form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;margin:20px 0}label{font-weight:bold}input,button,.go{font:inherit;border-radius:12px;padding:10px 14px}input{width:100%;margin:6px 0;border:1px solid #78968a;background:#fffdf7;color:inherit}output{display:block;overflow-wrap:anywhere;font-size:15px}button,.go{cursor:pointer;background:#145541;color:white;border:none;font-weight:bold;display:inline-block;text-decoration:none;margin:4px 4px 4px 0}button.alt{background:#e7f1ea;color:#164936}button:hover,.go:hover{filter:brightness(.9)}article{max-width:680px;margin:36px auto}h2{font-size:clamp(20px,2vw,26px)}h3{margin:24px 0 4px}#notice{font-size:14px} [hidden]{display:none!important}
+@media(max-width:700px){header,form{grid-template-columns:1fr;gap:12px}img{height:145px;object-fit:cover}form{margin:12px 0}button,.go{width:100%;text-align:center}nav{padding:12px 0}}
+</style></head>
+<body><nav><a href="index.html">記憶の宮殿ゲーム</a>　／　作り方</nav>
+<header><div><small>はじめての場所法　｜　無料・登録不要</small>
+<h1>記憶の宮殿の作り方<br>3分で作ってみよう</h1>
+<p>自分の家に帰ったつもりで、玄関から寝室まで歩いてみてください。道順に沿って、覚えたい言葉をひとつずつ置くと、そこがあなたの記憶の宮殿です。</p></div>
+<img src="guide/room.webp" alt="記憶のマンションのリビング。食卓とソファにも言葉を置けます。"></header>
+<main><section id="lesson">
+<small id="step">準備　／　3つの目印</small>
+<h2 tabindex="-1" id="title">帰り道に何を買う？</h2>
+<p id="hint">見本のままでも、買いたいものに書き換えてもOK。目印ごとに、起きることを想像してみよう。</p>
+<form autocomplete="off">
+<div><label>① 下駄箱<input maxlength="40" value="りんご"></label><output>扉を開けると、りんごが飛び出す。</output></div>
+<div><label>② 玄関の段差<input maxlength="40" value="牛乳"></label><output>一歩乗ると、牛乳が噴き出す。</output></div>
+<div><label>③ ベッド<input maxlength="40" value="パン"></label><output>パンが天井まで跳ねる。</output></div>
+</form>
+<div id="actions"></div><p id="notice" role="status"></p>
+<noscript>手で言葉を隠し、目印だけを見て順番に答えましょう。入力や答え合わせにはJavaScriptを有効にしてください。</noscript>
+</section>
+<article><h2>自宅で記憶の宮殿を作るコツ</h2>
+<h3>順番が混ざったら？</h3><p>家に帰って最初に触るものから選びます。例えばドアノブ、洗面台、冷蔵庫。途中で引き返さずに進める道なら、次にどこを見るか迷いません。</p>
+<h3>場所は分かるのに、言葉が出ないときは？</h3><p>品物を動かしてみましょう。傘なら、下駄箱の中でバサッと開き、靴がまとめて飛び出します。音や手に当たる感触を一つ足して、もう一度扉を開けてみてください。</p>
+<h3>もっとたくさん覚えるには？</h3><p>翌日、同じ道を何も見ずにたどります。3語が出てきたら、次は食卓とソファまで道を延ばしましょう。<a href="residence/index.html">3Dマンション</a>では1戸に27か所あり、部屋も増やせます。</p>
+<a href="index.html#uses">発表や勉強で使う例を見る →</a><p><a href="index.html#analytics">アクセス計測と停止設定</a></p></article></main>
+<script>
+const el=id=>document.getElementById(id), fields=[...document.querySelectorAll('input')], scenes=[...document.querySelectorAll('output')];
+const patterns=scenes.map((s,i)=>s.textContent.split(fields[i].defaultValue));
+let words=[],phase=0;
+function draw(){
+ fields.forEach((f,i)=>{
+  scenes[i].textContent=patterns[i].join(f.value.trim()||'何か');
+ });
+}
+function action(text,fn,alt=false){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;if(alt)b.className='alt';el('actions').append(b);
+}
+function room(){
+ try{
+  sessionStorage.setItem('kioku.lesson',JSON.stringify(words));
+  location.assign('residence/index.html#lesson');
+ }catch{el('notice').textContent='このブラウザでは言葉を渡せません。下の3Dマンションから直接入力できます。'}
+}
+function stage(n){
+ phase=n;
+ el('notice').textContent='';
+ el('actions').replaceChildren();
+ if(n===0){
+  el('step').textContent='準備　／　3つの目印';
+  el('title').textContent='帰り道に何を買う？';
+  el('hint').textContent='見本のままでも、買いたいものに書き換えてもOK。目印ごとに、起きることを想像してみよう。';
+  fields.forEach((f,i)=>{f.readOnly=false;f.value=words[i]??f.defaultValue;f.placeholder='覚えたい言葉'});
+  draw();
+  action('言葉を隠して挑戦 →',()=>{
+   words=fields.map(f=>f.value.trim());
+   const i=words.indexOf('');
+   if(i>=0){el('notice').textContent='空いているところにも言葉を入れてね。';fields[i].focus();return}
+   window.kiokuEvent?.('quiz_start');stage(1);
+  });
+ }else if(n===1){
+  el('step').textContent='練習　／　思い出す';
+  el('title').textContent='そこに何があったかな？';
+  el('hint').textContent='扉を開けて、一歩上がって、寝室へ。思い出せない場所は空欄でも大丈夫。';
+  fields.forEach((f,i)=>{f.readOnly=false;f.value='';f.defaultValue='';f.placeholder='答えを書く';scenes[i].textContent=''});
+  action('答え合わせ',()=>stage(2));action('言葉を見直す',()=>stage(0),true);
+ }else{
+  const norm=s=>s.normalize('NFKC').trim().toLowerCase();
+  let score=0;
+  fields.forEach((f,i)=>{
+   const ok=norm(f.value)===norm(words[i]);if(ok)score++;
+   f.readOnly=true;f.placeholder='未回答';
+   scenes[i].textContent=(ok?'○ 正解！ ':'見本の場面　')+patterns[i].join(words[i]);
+  });
+  el('step').textContent='結果　／　答え合わせ';
+  el('title').textContent='3問中'+score+'問正解！';
+  el('hint').textContent=score===3?'次は同じ言葉を3Dの部屋に置いてみよう。':'文字が同じなら正解です。違った場所は、動きを大げさにしてもう一度。';
+  window.kiokuEvent?.('quiz_complete');
+  action('この3語で3Dの部屋へ →',room);action('もう一度',()=>stage(1),true);action('言葉を変える',()=>stage(0),true);
+  el('notice').textContent='入室後は「3語で練習」を選んでね。空いている場所だけに候補が出ます。置いた言葉はこのブラウザに残ります。';
+ }
+ if(document.activeElement!==document.body||n)el('title').focus();
+}
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+fields.forEach(f=>f.oninput=()=>{if(!phase)draw()});
+stage(0);
+</script></body></html>

@@ -5,7 +5,26 @@
   const origin = 'https://kioku.jr-genius.jp';
   const key = 'kioku_nocount';
   const pages = new Map([
-    ['/', 'guide'], ['/trial/', 'shrine'], ['/conbini-v2/', 'store'],
+    // lab:start
+    ['/learn/story.html', 'lab_story'],
+    ['/learn/link.html', 'lab_link'],
+    ['/learn/chunk.html', 'lab_chunk'],
+    ['/learn/peg.html', 'lab_peg'],
+    ['/learn/goro.html', 'lab_goro'],
+    ['/learn/recall.html', 'lab_recall'],
+    ['/learn/spacing.html', 'lab_spacing'],
+    ['/learn/mix.html', 'lab_mix'],
+    ['/learn/explain.html', 'lab_explain'],
+    ['/learn/sort.html', 'lab_sort'],
+    ['/learn/english.html', 'lab_english'],
+    ['/learn/kanji.html', 'lab_kanji'],
+    ['/learn/history.html', 'lab_history'],
+    ['/learn/science.html', 'lab_science'],
+    ['/learn/speech.html', 'lab_speech'],
+    ['/learn/forgetting.html', 'lab_forgetting'],
+    ['/learn/memory-test.html', 'lab_memory-test'],
+    // lab:end
+    ['/', 'guide'], ['/tsukurikata.html', 'lesson'], ['/trial/', 'shrine'], ['/conbini-v2/', 'store'],
     ['/residence/', 'residence'], ['/home.html', 'custom'], ['/drill.html', 'drill'],
     ['/jinja.html', 'classic_shrine'], ['/conbini.html', 'classic_store'],
   ]);
@@ -76,8 +95,9 @@
   script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
   document.head.appendChild(script);
 
-  const allowed = game === 'guide' ? ['quiz_start', 'quiz_complete'] :
+  const allowed = ['guide','lesson'].includes(game) ? ['quiz_start', 'quiz_complete'] :
     ['game_start', 'game_resume', 'review_start', 'practice_start'];
+  if (game.startsWith('lab_')) allowed.push('practice_complete','review_complete');
   if (game === 'residence') allowed.push('guided_start', 'guided_complete');
   window.kiokuEvent = event => {
     if (allowed.includes(event)) tag('event', event, {send_to:id, game});
@@ -88,7 +108,7 @@
       if (!link || link.origin !== origin) return;
       const target = pages.get(link.pathname);
       if (target && target !== 'guide') {
-        tag('event','select_content',{send_to:id,content_type:'game',content_id:target});
+        tag('event','select_content',{send_to:id,content_type:target==='lesson'?'guide':'game',content_id:target});
       }
     }, true);
   }
